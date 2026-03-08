@@ -160,7 +160,7 @@ class Response:
 
 
 class HTMLResponse(Response):
-    media_type = "text/html"
+    media_type = "text/htm"
 
 
 class PlainTextResponse(Response):
