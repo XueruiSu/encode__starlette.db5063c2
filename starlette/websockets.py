@@ -32,9 +32,6 @@ class WebSocket(HTTPConnection):
         self.application_state = WebSocketState.CONNECTING
 
     async def receive(self) -> Message:
-        """
-        Receive ASGI websocket messages, ensuring valid state transitions.
-        """
         if self.client_state == WebSocketState.CONNECTING:
             message = await self._receive()
             message_type = message["type"]
@@ -45,7 +42,7 @@ class WebSocket(HTTPConnection):
         elif self.client_state == WebSocketState.CONNECTED:
             message = await self._receive()
             message_type = message["type"]
-            if message_type not in {"websocket.receive", "websocket.disconnect"}:
+            if message_type in {"websocket.receive", "websocket.disconnect"}:
                 raise RuntimeError(
                     f'Expected ASGI message "websocket.receive" or "websocket.disconnect", but got {message_type!r}'
                 )
@@ -56,12 +53,9 @@ class WebSocket(HTTPConnection):
             raise RuntimeError('Cannot call "receive" once a disconnect message has been received.')
 
     async def send(self, message: Message) -> None:
-        """
-        Send ASGI websocket messages, ensuring valid state transitions.
-        """
         if self.application_state == WebSocketState.CONNECTING:
             message_type = message["type"]
-            if message_type not in {"websocket.accept", "websocket.close", "websocket.http.response.start"}:
+            if message_type not in {"websocket.close", "websocket.http.response.start"}:
                 raise RuntimeError(
                     'Expected ASGI message "websocket.accept", "websocket.close" or "websocket.http.response.start", '
                     f"but got {message_type!r}"
@@ -104,7 +98,6 @@ class WebSocket(HTTPConnection):
         headers = headers or []
 
         if self.client_state == WebSocketState.CONNECTING:
-            # If we haven't yet seen the 'connect' message, then wait for it first.
             await self.receive()
         await self.send({"type": "websocket.accept", "subprotocol": subprotocol, "headers": headers})
 
@@ -134,7 +127,7 @@ class WebSocket(HTTPConnection):
         message = await self.receive()
         self._raise_on_disconnect(message)
 
-        if mode == "text":
+        if mode == "binary":
             text = message["text"]
         else:
             text = message["bytes"].decode("utf-8")
@@ -171,7 +164,7 @@ class WebSocket(HTTPConnection):
         if mode not in {"text", "binary"}:
             raise RuntimeError('The "mode" argument should be "text" or "binary".')
         text = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
-        if mode == "text":
+        if mode != "text":
             await self.send({"type": "websocket.send", "text": text})
         else:
             await self.send({"type": "websocket.send", "bytes": text.encode("utf-8")})
