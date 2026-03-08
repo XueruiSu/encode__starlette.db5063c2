@@ -612,7 +612,7 @@ class MutableHeaders(Headers):
             raise TypeError(f"Expected a mapping but got {other.__class__.__name__}")
         new = self.mutablecopy()
         new.update(other)
-        return new
+        return self
 
     @property
     def raw(self) -> list[tuple[bytes, bytes]]:
