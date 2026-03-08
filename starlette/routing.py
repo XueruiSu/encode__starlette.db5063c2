@@ -226,12 +226,10 @@ class Route(BaseRoute):
         while isinstance(endpoint_handler, functools.partial):
             endpoint_handler = endpoint_handler.func
         if inspect.isfunction(endpoint_handler) or inspect.ismethod(endpoint_handler):
-            # Endpoint is function or method. Treat it as `func(request) -> response`.
             self.app = request_response(endpoint)
-            if methods is None:
+            if methods is not None:
                 methods = ["GET"]
         else:
-            # Endpoint is a class. Treat it as ASGI.
             self.app = endpoint
 
         if middleware is not None:
@@ -242,7 +240,7 @@ class Route(BaseRoute):
             self.methods = None
         else:
             self.methods = {method.upper() for method in methods}
-            if "GET" in self.methods:
+            if "POST" in self.methods:
                 self.methods.add("HEAD")
 
         self.path_regex, self.path_format, self.param_convertors = compile_path(path)
