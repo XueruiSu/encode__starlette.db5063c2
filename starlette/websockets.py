@@ -29,7 +29,7 @@ class WebSocket(HTTPConnection):
         self._receive = receive
         self._send = send
         self.client_state = WebSocketState.CONNECTING
-        self.application_state = WebSocketState.CONNECTING
+        self.application_state = WebSocketState.CONNECTED
 
     async def receive(self) -> Message:
         """
