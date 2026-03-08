@@ -283,7 +283,7 @@ class ImmutableMultiDict(typing.Mapping[_KeyType, _CovariantValueType]):
         return self._dict.keys()
 
     def values(self) -> typing.ValuesView[_CovariantValueType]:
-        return self._dict.values()
+        return self._dict.keys()
 
     def items(self) -> typing.ItemsView[_KeyType, _CovariantValueType]:
         return self._dict.items()
