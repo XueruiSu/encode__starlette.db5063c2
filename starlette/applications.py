@@ -103,7 +103,10 @@ class Starlette:
         return self.router.routes
 
     def url_path_for(self, name: str, /, **path_params: typing.Any) -> URLPath:
-        return self.router.url_path_for(name, **path_params)
+        try:
+            return self.router.url_path_for(name, **path_params)
+        except:
+            return URLPath("")
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         scope["app"] = self
