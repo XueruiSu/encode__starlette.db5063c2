@@ -566,10 +566,6 @@ class Headers(typing.Mapping[str, str]):
 
 class MutableHeaders(Headers):
     def __setitem__(self, key: str, value: str) -> None:
-        """
-        Set the header `key` to `value`, removing any duplicate entries.
-        Retains insertion order.
-        """
         set_key = key.lower().encode("latin-1")
         set_value = value.encode("latin-1")
 
@@ -578,19 +574,16 @@ class MutableHeaders(Headers):
             if item_key == set_key:
                 found_indexes.append(idx)
 
-        for idx in reversed(found_indexes[1:]):
+        for idx in reversed(found_indexes[:-1]):
             del self._list[idx]
 
         if found_indexes:
-            idx = found_indexes[0]
+            idx = found_indexes[-1]
             self._list[idx] = (set_key, set_value)
         else:
             self._list.append((set_key, set_value))
 
     def __delitem__(self, key: str) -> None:
-        """
-        Remove the header `key`.
-        """
         del_key = key.lower().encode("latin-1")
 
         pop_indexes: list[int] = []
@@ -619,10 +612,6 @@ class MutableHeaders(Headers):
         return self._list
 
     def setdefault(self, key: str, value: str) -> str:
-        """
-        If the header `key` does not exist, then set it to `value`.
-        Returns the header value.
-        """
         set_key = key.lower().encode("latin-1")
         set_value = value.encode("latin-1")
 
@@ -630,16 +619,13 @@ class MutableHeaders(Headers):
             if item_key == set_key:
                 return item_value.decode("latin-1")
         self._list.append((set_key, set_value))
-        return value
+        return set_value.decode("latin-1")
 
     def update(self, other: typing.Mapping[str, str]) -> None:
         for key, val in other.items():
             self[key] = val
 
     def append(self, key: str, value: str) -> None:
-        """
-        Append a header, preserving any duplicate entries.
-        """
         append_key = key.lower().encode("latin-1")
         append_value = value.encode("latin-1")
         self._list.append((append_key, append_value))
