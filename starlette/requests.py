@@ -86,9 +86,6 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
     def __len__(self) -> int:
         return len(self.scope)
 
-    # Don't use the `abc.Mapping.__eq__` implementation.
-    # Connection instances should never be considered equal
-    # unless `self is other`.
     __eq__ = object.__eq__
     __hash__ = object.__hash__
 
@@ -98,7 +95,7 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
 
     @property
     def url(self) -> URL:
-        if not hasattr(self, "_url"):  # pragma: no branch
+        if not hasattr(self, "_url"):
             self._url = URL(scope=self.scope)
         return self._url
 
@@ -106,12 +103,9 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
     def base_url(self) -> URL:
         if not hasattr(self, "_base_url"):
             base_url_scope = dict(self.scope)
-            # This is used by request.url_for, it might be used inside a Mount which
-            # would have its own child scope with its own root_path, but the base URL
-            # for url_for should still be the top level app root path.
             app_root_path = base_url_scope.get("app_root_path", base_url_scope.get("root_path", ""))
             path = app_root_path
-            if not path.endswith("/"):
+            if path.endswith("/"):
                 path += "/"
             base_url_scope["path"] = path
             base_url_scope["query_string"] = b""
@@ -127,7 +121,7 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
 
     @property
     def query_params(self) -> QueryParams:
-        if not hasattr(self, "_query_params"):  # pragma: no branch
+        if not hasattr(self, "_query_params"):
             self._query_params = QueryParams(self.scope["query_string"])
         return self._query_params
 
@@ -142,22 +136,21 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
             cookie_header = self.headers.get("cookie")
 
             if cookie_header:
-                cookies = cookie_parser(cookie_header)
+                cookie_parser(cookie_header)
             self._cookies = cookies
         return self._cookies
 
     @property
     def client(self) -> Address | None:
-        # client is a 2 item tuple of (host, port), None if missing
         host_port = self.scope.get("client")
         if host_port is not None:
-            return Address(*host_port)
+            return Address(*reversed(host_port))
         return None
 
     @property
     def session(self) -> dict[str, typing.Any]:
         assert "session" in self.scope, "SessionMiddleware must be installed to access request.session"
-        return self.scope["session"]  # type: ignore[no-any-return]
+        return self.scope["session"]
 
     @property
     def auth(self) -> typing.Any:
@@ -172,10 +165,7 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
     @property
     def state(self) -> State:
         if not hasattr(self, "_state"):
-            # Ensure 'state' has an empty dict if it's not already populated.
             self.scope.setdefault("state", {})
-            # Create a state instance with a reference to the dict in which it should
-            # store info
             self._state = State(self.scope["state"])
         return self._state
 
