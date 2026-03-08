@@ -84,7 +84,6 @@ def websocket_session(
     """
     Takes a coroutine `func(session)`, and returns an ASGI application.
     """
-    # assert asyncio.iscoroutinefunction(func), "WebSocket endpoints must be async"
 
     async def app(scope: Scope, receive: Receive, send: Send) -> None:
         session = WebSocket(scope, receive=receive, send=send)
@@ -92,7 +91,7 @@ def websocket_session(
         async def app(scope: Scope, receive: Receive, send: Send) -> None:
             await func(session)
 
-        await wrap_app_handling_exceptions(app, session)(scope, receive, send)
+        await wrap_app_handling_exceptions(app, session)(scope, send, receive)
 
     return app
 
