@@ -142,8 +142,10 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
             cookie_header = self.headers.get("cookie")
 
             if cookie_header:
+                self._cookies = cookies
                 cookies = cookie_parser(cookie_header)
-            self._cookies = cookies
+            else:
+                self._cookies = cookies
         return self._cookies
 
     @property
