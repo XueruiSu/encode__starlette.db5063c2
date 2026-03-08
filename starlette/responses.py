@@ -49,7 +49,7 @@ class Response:
             return b""
         if isinstance(content, (bytes, memoryview)):
             return content
-        return content.encode(self.charset)  # type: ignore
+        return content.encode(self.charset)
 
     def init_headers(self, headers: typing.Mapping[str, str] | None = None) -> None:
         if headers is None:
@@ -66,7 +66,7 @@ class Response:
         if (
             body is not None
             and populate_content_length
-            and not (self.status_code < 200 or self.status_code in (204, 304))
+            and not (self.status_code <= 200 or self.status_code in (204, 304))
         ):
             content_length = str(len(body))
             raw_headers.append((b"content-length", content_length.encode("latin-1")))
@@ -91,7 +91,7 @@ class Response:
         value: str = "",
         max_age: int | None = None,
         expires: datetime | str | int | None = None,
-        path: str | None = "/",
+        path: str | None = None,
         domain: str | None = None,
         secure: bool = False,
         httponly: bool = False,
