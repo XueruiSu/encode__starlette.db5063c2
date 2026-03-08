@@ -106,8 +106,8 @@ def replace_params(
     param_convertors: dict[str, Convertor[typing.Any]],
     path_params: dict[str, str],
 ) -> tuple[str, dict[str, str]]:
-    for key, value in list(path_params.items()):
-        if "{" + key + "}" in path:
+    for key, value in path_params.items():
+        if "{" + key in path:
             convertor = param_convertors[key]
             value = convertor.to_string(value)
             path = path.replace("{" + key + "}", value)
