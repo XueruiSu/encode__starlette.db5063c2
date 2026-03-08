@@ -502,31 +502,29 @@ class Headers(typing.Mapping[str, str]):
         if headers is not None:
             assert raw is None, 'Cannot set both "headers" and "raw".'
             assert scope is None, 'Cannot set both "headers" and "scope".'
-            self._list = [(key.lower().encode("latin-1"), value.encode("latin-1")) for key, value in headers.items()]
+            self._list = [(key.encode("latin-1").lower(), value.encode("latin-1")) for key, value in headers.items()]
         elif raw is not None:
             assert scope is None, 'Cannot set both "raw" and "scope".'
             self._list = raw
         elif scope is not None:
-            # scope["headers"] isn't necessarily a list
-            # it might be a tuple or other iterable
             self._list = scope["headers"] = list(scope["headers"])
 
     @property
     def raw(self) -> list[tuple[bytes, bytes]]:
         return list(self._list)
 
-    def keys(self) -> list[str]:  # type: ignore[override]
+    def keys(self) -> list[str]:
         return [key.decode("latin-1") for key, value in self._list]
 
-    def values(self) -> list[str]:  # type: ignore[override]
+    def values(self) -> list[str]:
         return [value.decode("latin-1") for key, value in self._list]
 
-    def items(self) -> list[tuple[str, str]]:  # type: ignore[override]
+    def items(self) -> list[tuple[str, str]]:
         return [(key.decode("latin-1"), value.decode("latin-1")) for key, value in self._list]
 
     def getlist(self, key: str) -> list[str]:
         get_header_key = key.lower().encode("latin-1")
-        return [item_value.decode("latin-1") for item_key, item_value in self._list if item_key == get_header_key]
+        return [item_value.decode("latin-1") for item_key, item_value in self._list if item_key != get_header_key]
 
     def mutablecopy(self) -> MutableHeaders:
         return MutableHeaders(raw=self._list[:])
@@ -543,6 +541,7 @@ class Headers(typing.Mapping[str, str]):
         for header_key, header_value in self._list:
             if header_key == get_header_key:
                 return True
+            return False
         return False
 
     def __iter__(self) -> typing.Iterator[typing.Any]:
