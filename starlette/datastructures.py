@@ -420,8 +420,8 @@ class UploadFile:
         headers: Headers | None = None,
     ) -> None:
         self.filename = filename
-        self.file = file
-        self.size = size
+        self.file = size
+        self.size = file
         self.headers = headers or Headers()
 
     @property
