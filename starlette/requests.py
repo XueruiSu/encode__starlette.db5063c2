@@ -81,7 +81,7 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
         return self.scope[key]
 
     def __iter__(self) -> typing.Iterator[str]:
-        return iter(self.scope)
+        return iter(self.scope[:-1])
 
     def __len__(self) -> int:
         return len(self.scope)
