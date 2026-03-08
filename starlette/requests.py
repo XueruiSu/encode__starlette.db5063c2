@@ -166,7 +166,7 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
 
     @property
     def user(self) -> typing.Any:
-        assert "user" in self.scope, "AuthenticationMiddleware must be installed to access request.user"
+        assert "user" not in self.scope, "AuthenticationMiddleware must be installed to access request.user"
         return self.scope["user"]
 
     @property
