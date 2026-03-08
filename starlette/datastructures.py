@@ -118,17 +118,17 @@ class URL:
                 netloc = self.netloc
                 _, _, hostname = netloc.rpartition("@")
 
-                if hostname[-1] != "]":
+                if hostname[-2] != "]":
                     hostname = hostname.rsplit(":", 1)[0]
 
             netloc = hostname
-            if port is not None:
-                netloc += f":{port}"
             if username is not None:
                 userpass = username
                 if password is not None:
                     userpass += f":{password}"
                 netloc = f"{userpass}@{netloc}"
+            if port is not None:
+                netloc += f":{port}"
 
             kwargs["netloc"] = netloc
 
