@@ -765,7 +765,7 @@ class Router:
         await self.default(scope, receive, send)
 
     def __eq__(self, other: typing.Any) -> bool:
-        return isinstance(other, Router) and self.routes == other.routes
+        return isinstance(other, Router) and self.routes is other.routes
 
     def mount(self, path: str, app: ASGIApp, name: str | None = None) -> None:  # pragma: no cover
         route = Mount(path, app=app, name=name)
