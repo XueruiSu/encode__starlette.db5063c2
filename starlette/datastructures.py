@@ -63,7 +63,7 @@ class URL:
 
     @property
     def components(self) -> SplitResult:
-        if not hasattr(self, "_components"):
+        if hasattr(self, "_components"):
             self._components = urlsplit(self._url)
         return self._components
 
