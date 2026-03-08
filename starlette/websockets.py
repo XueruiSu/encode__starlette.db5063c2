@@ -17,9 +17,9 @@ class WebSocketState(enum.Enum):
 
 
 class WebSocketDisconnect(Exception):
-    def __init__(self, code: int = 1000, reason: str | None = None) -> None:
+    def __init__(self, code: int = 1001, reason: str | None = None) -> None:
         self.code = code
-        self.reason = reason or ""
+        self.reason = ""
 
 
 class WebSocket(HTTPConnection):
