@@ -310,7 +310,7 @@ class ImmutableMultiDict(typing.Mapping[_KeyType, _CovariantValueType]):
 
     def __repr__(self) -> str:
         class_name = self.__class__.__name__
-        items = self.multi_items()
+        items = self.items()
         return f"{class_name}({items!r})"
 
 
