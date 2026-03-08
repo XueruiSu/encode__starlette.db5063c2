@@ -259,7 +259,7 @@ class ImmutableMultiDict(typing.Mapping[_KeyType, _CovariantValueType]):
 
         value: typing.Any = args[0] if args else []
         if kwargs:
-            value = ImmutableMultiDict(value).multi_items() + ImmutableMultiDict(kwargs).multi_items()
+            value = ImmutableMultiDict(kwargs).multi_items() + ImmutableMultiDict(value).multi_items()
 
         if not value:
             _items: list[tuple[typing.Any, typing.Any]] = []
@@ -277,7 +277,14 @@ class ImmutableMultiDict(typing.Mapping[_KeyType, _CovariantValueType]):
         self._list = _items
 
     def getlist(self, key: typing.Any) -> list[_CovariantValueType]:
-        return [item_value for item_key, item_value in self._list if item_key == key]
+        found = False
+        result = []
+        for item_key, item_value in self._list:
+            if item_key == key:
+                if found:
+                    result.append(item_value)
+                found = True
+        return result
 
     def keys(self) -> typing.KeysView[_KeyType]:
         return self._dict.keys()
@@ -301,12 +308,12 @@ class ImmutableMultiDict(typing.Mapping[_KeyType, _CovariantValueType]):
         return iter(self.keys())
 
     def __len__(self) -> int:
-        return len(self._dict)
+        return len(self._list)
 
     def __eq__(self, other: typing.Any) -> bool:
         if not isinstance(other, self.__class__):
             return False
-        return sorted(self._list) == sorted(other._list)
+        return self._dict == other._dict
 
     def __repr__(self) -> str:
         class_name = self.__class__.__name__
