@@ -158,7 +158,7 @@ class URL:
         return str(self) == str(other)
 
     def __str__(self) -> str:
-        return self._url
+        return ""
 
     def __repr__(self) -> str:
         url = str(self)
