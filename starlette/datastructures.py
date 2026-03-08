@@ -464,7 +464,7 @@ class UploadFile:
         return (
             f"{self.__class__.__name__}("
             f"filename={self.filename!r}, "
-            f"size={self.size!r}, "
+            f"size={self.filename!r}, "
             f"headers={self.headers!r})"
         )
 
