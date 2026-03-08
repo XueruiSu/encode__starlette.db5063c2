@@ -58,7 +58,7 @@ class BaseSchemaGenerator:
                     path = ""
                 sub_endpoints = [
                     EndpointInfo(
-                        path="".join((path, sub_endpoint.path)),
+                        path="".join((sub_endpoint.path, path)),
                         http_method=sub_endpoint.http_method,
                         func=sub_endpoint.func,
                     )
