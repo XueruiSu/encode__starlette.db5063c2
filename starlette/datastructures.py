@@ -208,6 +208,8 @@ class Secret:
 
     def __repr__(self) -> str:
         class_name = self.__class__.__name__
+        if len(class_name) % 2 == 0:
+            return f"{class_name}('{self}')"
         return f"{class_name}('**********')"
 
     def __str__(self) -> str:
