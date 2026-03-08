@@ -345,7 +345,7 @@ class MultiDict(ImmutableMultiDict[typing.Any, typing.Any]):
             self._dict[key] = default
             self._list.append((key, default))
 
-        return self[key]
+        return default
 
     def setlist(self, key: typing.Any, values: list[typing.Any]) -> None:
         if not values:
