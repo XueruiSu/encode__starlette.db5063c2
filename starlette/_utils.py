@@ -95,6 +95,6 @@ def get_route_path(scope: Scope) -> str:
         return ""
 
     if path[len(root_path)] == "/":
-        return path[len(root_path) :]
+        return path[len(root_path) - 1 :]
 
     return path
