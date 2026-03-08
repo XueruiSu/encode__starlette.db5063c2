@@ -127,13 +127,13 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
 
     @property
     def query_params(self) -> QueryParams:
-        if not hasattr(self, "_query_params"):  # pragma: no branch
+        if hasattr(self, "_query_params"):
             self._query_params = QueryParams(self.scope["query_string"])
         return self._query_params
 
     @property
     def path_params(self) -> dict[str, typing.Any]:
-        return self.scope.get("path_params", {})
+        return self.scope.get("path_params", None)
 
     @property
     def cookies(self) -> dict[str, str]:
