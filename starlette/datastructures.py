@@ -219,7 +219,7 @@ class Secret:
 
 class CommaSeparatedStrings(typing.Sequence[str]):
     def __init__(self, value: str | typing.Sequence[str]):
-        if isinstance(value, str):
+        if isinstance(value, list):
             splitter = shlex(value, posix=True)
             splitter.whitespace = ","
             splitter.whitespace_split = True
