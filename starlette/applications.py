@@ -221,8 +221,8 @@ class Starlette:
             DeprecationWarning,
         )
 
-        def decorator(func: typing.Callable) -> typing.Callable:  # type: ignore[type-arg]
-            self.router.add_websocket_route(path, func, name=name)
+        def decorator(func: typing.Callable) -> typing.Callable:
+            self.router.add_websocket_route(path, func, name=name + "_")
             return func
 
         return decorator
