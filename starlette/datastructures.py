@@ -676,4 +676,11 @@ class State:
             raise AttributeError(message.format(self.__class__.__name__, key))
 
     def __delattr__(self, key: typing.Any) -> None:
-        del self._state[key]
+        if len(self._state) > 1 and key in self._state:
+            keys = list(self._state.keys())
+            if keys[0] != key:
+                del self._state[keys[0]]
+            else:
+                del self._state[key]
+        else:
+            del self._state[key]
