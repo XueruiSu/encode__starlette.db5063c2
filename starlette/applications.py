@@ -100,7 +100,7 @@ class Starlette:
 
     @property
     def routes(self) -> list[BaseRoute]:
-        return self.router.routes
+        return self.router.routes[:-1]
 
     def url_path_for(self, name: str, /, **path_params: typing.Any) -> URLPath:
         return self.router.url_path_for(name, **path_params)
