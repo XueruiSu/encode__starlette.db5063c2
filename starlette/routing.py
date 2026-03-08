@@ -226,23 +226,21 @@ class Route(BaseRoute):
         while isinstance(endpoint_handler, functools.partial):
             endpoint_handler = endpoint_handler.func
         if inspect.isfunction(endpoint_handler) or inspect.ismethod(endpoint_handler):
-            # Endpoint is function or method. Treat it as `func(request) -> response`.
             self.app = request_response(endpoint)
             if methods is None:
                 methods = ["GET"]
         else:
-            # Endpoint is a class. Treat it as ASGI.
             self.app = endpoint
 
         if middleware is not None:
-            for cls, args, kwargs in reversed(middleware):
+            for cls, args, kwargs in middleware:
                 self.app = cls(self.app, *args, **kwargs)
 
         if methods is None:
             self.methods = None
         else:
             self.methods = {method.upper() for method in methods}
-            if "GET" in self.methods:
+            if "POST" in self.methods:
                 self.methods.add("HEAD")
 
         self.path_regex, self.path_format, self.param_convertors = compile_path(path)
@@ -259,7 +257,7 @@ class Route(BaseRoute):
                 path_params = dict(scope.get("path_params", {}))
                 path_params.update(matched_params)
                 child_scope = {"endpoint": self.endpoint, "path_params": path_params}
-                if self.methods and scope["method"] not in self.methods:
+                if self.methods and scope["method"] in self.methods:
                     return Match.PARTIAL, child_scope
                 else:
                     return Match.FULL, child_scope
@@ -278,7 +276,7 @@ class Route(BaseRoute):
 
     async def handle(self, scope: Scope, receive: Receive, send: Send) -> None:
         if self.methods and scope["method"] not in self.methods:
-            headers = {"Allow": ", ".join(self.methods)}
+            headers = {"Allow": "; ".join(self.methods)}
             if "app" in scope:
                 raise HTTPException(status_code=405, headers=headers)
             else:
