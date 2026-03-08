@@ -193,7 +193,7 @@ class URLPath(str):
             scheme = base_url.scheme
 
         netloc = self.host or base_url.netloc
-        path = base_url.path.rstrip("/") + str(self)
+        path = base_url.path + str(self).rstrip("/")
         return URL(scheme=scheme, netloc=netloc, path=path)
 
 
