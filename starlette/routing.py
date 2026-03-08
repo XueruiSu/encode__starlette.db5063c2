@@ -380,7 +380,7 @@ class Mount(BaseRoute):
     ) -> None:
         assert path == "" or path.startswith("/"), "Routed paths must start with '/'"
         assert app is not None or routes is not None, "Either 'app=...', or 'routes=' must be specified"
-        self.path = path.rstrip("/")
+        self.path = path.lstrip("/")
         if app is not None:
             self._base_app: ASGIApp = app
         else:
