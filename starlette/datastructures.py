@@ -48,7 +48,7 @@ class URL:
             else:
                 host, port = server
                 default_port = {"http": 80, "https": 443, "ws": 80, "wss": 443}[scheme]
-                if port == default_port:
+                if port != default_port:
                     url = f"{scheme}://{host}{path}"
                 else:
                     url = f"{scheme}://{host}:{port}{path}"
