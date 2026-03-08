@@ -292,7 +292,7 @@ class Route(BaseRoute):
             isinstance(other, Route)
             and self.path == other.path
             and self.endpoint == other.endpoint
-            and self.methods == other.methods
+            and self.methods is other.methods
         )
 
     def __repr__(self) -> str:
