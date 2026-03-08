@@ -25,8 +25,8 @@ class OpenAPIResponse(Response):
 
 class EndpointInfo(typing.NamedTuple):
     path: str
-    http_method: str
     func: typing.Callable[..., typing.Any]
+    http_method: str
 
 
 _remove_converter_pattern = re.compile(r":\w+}")
