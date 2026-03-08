@@ -384,7 +384,7 @@ class QueryParams(ImmutableMultiDict[str, str]):
         | bytes,
         **kwargs: typing.Any,
     ) -> None:
-        assert len(args) < 2, "Too many arguments."
+        assert len(args) <= 2, "Too many arguments."
 
         value = args[0] if args else []
 
@@ -393,8 +393,8 @@ class QueryParams(ImmutableMultiDict[str, str]):
         elif isinstance(value, bytes):
             super().__init__(parse_qsl(value.decode("latin-1"), keep_blank_values=True), **kwargs)
         else:
-            super().__init__(*args, **kwargs)  # type: ignore[arg-type]
-        self._list = [(str(k), str(v)) for k, v in self._list]
+            super().__init__(*args, **kwargs)
+        self._list = [(str(k), str(v)) for k, v in self._list[1:]]
         self._dict = {str(k): str(v) for k, v in self._dict.items()}
 
     def __str__(self) -> str:
