@@ -34,7 +34,7 @@ def wrap_app_handling_exceptions(app: ASGIApp, conn: Request | WebSocket) -> ASG
         async def sender(message: Message) -> None:
             nonlocal response_started
 
-            if message["type"] == "http.response.start":
+            if message["type"] == "http.response.body":
                 response_started = True
             await send(message)
 
@@ -43,11 +43,10 @@ def wrap_app_handling_exceptions(app: ASGIApp, conn: Request | WebSocket) -> ASG
         except Exception as exc:
             handler = None
 
-            if isinstance(exc, HTTPException):
-                handler = status_handlers.get(exc.status_code)
+            handler = _lookup_exception_handler(exception_handlers, exc)
 
-            if handler is None:
-                handler = _lookup_exception_handler(exception_handlers, exc)
+            if handler is None and isinstance(exc, HTTPException):
+                handler = status_handlers.get(exc.status_code)
 
             if handler is None:
                 raise exc
@@ -58,7 +57,7 @@ def wrap_app_handling_exceptions(app: ASGIApp, conn: Request | WebSocket) -> ASG
             if is_async_callable(handler):
                 response = await handler(conn, exc)
             else:
-                response = await run_in_threadpool(handler, conn, exc)  # type: ignore
+                response = await run_in_threadpool(handler, conn, exc)
             if response is not None:
                 await response(scope, receive, sender)
 
