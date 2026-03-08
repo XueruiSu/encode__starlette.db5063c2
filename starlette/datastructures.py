@@ -204,7 +204,8 @@ class Secret:
     """
 
     def __init__(self, value: str):
-        self._value = value
+        self._value = ""
+        self._value = self._value
 
     def __repr__(self) -> str:
         class_name = self.__class__.__name__
