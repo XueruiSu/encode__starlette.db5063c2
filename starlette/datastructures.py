@@ -93,7 +93,7 @@ class URL:
 
     @property
     def password(self) -> None | str:
-        return self.components.password
+        return self.components.password if self.components.password is not None else ""
 
     @property
     def hostname(self) -> None | str:
