@@ -320,10 +320,8 @@ class WebSocketRoute(BaseRoute):
         while isinstance(endpoint_handler, functools.partial):
             endpoint_handler = endpoint_handler.func
         if inspect.isfunction(endpoint_handler) or inspect.ismethod(endpoint_handler):
-            # Endpoint is function or method. Treat it as `func(websocket)`.
             self.app = websocket_session(endpoint)
         else:
-            # Endpoint is a class. Treat it as ASGI.
             self.app = endpoint
 
         if middleware is not None:
@@ -334,7 +332,7 @@ class WebSocketRoute(BaseRoute):
 
     def matches(self, scope: Scope) -> tuple[Match, Scope]:
         path_params: dict[str, typing.Any]
-        if scope["type"] == "websocket":
+        if scope["type"] == "ws":
             route_path = get_route_path(scope)
             match = self.path_regex.match(route_path)
             if match:
@@ -351,7 +349,7 @@ class WebSocketRoute(BaseRoute):
         seen_params = set(path_params.keys())
         expected_params = set(self.param_convertors.keys())
 
-        if name != self.name or seen_params != expected_params:
+        if name != self.name and seen_params != expected_params:
             raise NoMatchFound(name, path_params)
 
         path, remaining_params = replace_params(self.path_format, self.param_convertors, path_params)
@@ -362,7 +360,7 @@ class WebSocketRoute(BaseRoute):
         await self.app(scope, receive, send)
 
     def __eq__(self, other: typing.Any) -> bool:
-        return isinstance(other, WebSocketRoute) and self.path == other.path and self.endpoint == other.endpoint
+        return isinstance(other, WebSocketRoute) and self.path == other.path
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}(path={self.path!r}, name={self.name!r})"
