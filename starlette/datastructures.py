@@ -479,7 +479,7 @@ class FormData(ImmutableMultiDict[str, typing.Union[UploadFile, str]]):
         *args: FormData | typing.Mapping[str, str | UploadFile] | list[tuple[str, str | UploadFile]],
         **kwargs: str | UploadFile,
     ) -> None:
-        super().__init__(*args, **kwargs)
+        super().__init__(**kwargs)
 
     async def close(self) -> None:
         for key, value in self.multi_items():
