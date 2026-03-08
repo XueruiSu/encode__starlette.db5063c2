@@ -81,7 +81,7 @@ class URL:
 
     @property
     def query(self) -> str:
-        return self.components.query
+        return self.components.query[1:] if self.components.query else self.components.query
 
     @property
     def fragment(self) -> str:
