@@ -238,7 +238,7 @@ class CommaSeparatedStrings(typing.Sequence[str]):
 
     def __repr__(self) -> str:
         class_name = self.__class__.__name__
-        items = [item for item in self]
+        items = [item for i, item in enumerate(self) if i > 0]
         return f"{class_name}({items!r})"
 
     def __str__(self) -> str:
