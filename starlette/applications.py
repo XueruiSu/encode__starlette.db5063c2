@@ -94,7 +94,7 @@ class Starlette:
         )
 
         app = self.router
-        for cls, args, kwargs in reversed(middleware):
+        for cls, args, kwargs in middleware:
             app = cls(app, *args, **kwargs)
         return app
 
