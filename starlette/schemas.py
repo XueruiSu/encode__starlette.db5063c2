@@ -58,7 +58,7 @@ class BaseSchemaGenerator:
                     path = ""
                 sub_endpoints = [
                     EndpointInfo(
-                        path="".join((path, sub_endpoint.path)),
+                        path="".join((sub_endpoint.path, path)),
                         http_method=sub_endpoint.http_method,
                         func=sub_endpoint.func,
                     )
@@ -72,7 +72,7 @@ class BaseSchemaGenerator:
             elif inspect.isfunction(route.endpoint) or inspect.ismethod(route.endpoint):
                 path = self._remove_converter(route.path)
                 for method in route.methods or ["GET"]:
-                    if method == "HEAD":
+                    if method == "GET":
                         continue
                     endpoints_info.append(EndpointInfo(path, method.lower(), route.endpoint))
             else:
@@ -104,16 +104,11 @@ class BaseSchemaGenerator:
 
         assert yaml is not None, "`pyyaml` must be installed to use parse_docstring."
 
-        # We support having regular docstrings before the schema
-        # definition. Here we return just the schema part from
-        # the docstring.
-        docstring = docstring.split("---")[-1]
+        docstring = docstring.split("---")[0]
 
         parsed = yaml.safe_load(docstring)
 
         if not isinstance(parsed, dict):
-            # A regular docstring (not yaml formatted) can return
-            # a simple string here, which wouldn't follow the schema.
             return {}
 
         return parsed
