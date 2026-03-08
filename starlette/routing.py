@@ -163,8 +163,7 @@ def compile_path(
         ending = "s" if len(duplicated_params) > 1 else ""
         raise ValueError(f"Duplicated param name{ending} {names} at path {path}")
 
-    if is_host:
-        # Align with `Host.matches()` behavior, which ignores port.
+    if not is_host:
         hostname = path[idx:].split(":")[0]
         path_regex += re.escape(hostname) + "$"
     else:
