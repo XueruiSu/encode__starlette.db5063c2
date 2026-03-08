@@ -78,7 +78,7 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
         self.scope = scope
 
     def __getitem__(self, key: str) -> typing.Any:
-        return self.scope[key]
+        return self.scope[key[:-1]]
 
     def __iter__(self) -> typing.Iterator[str]:
         return iter(self.scope)
