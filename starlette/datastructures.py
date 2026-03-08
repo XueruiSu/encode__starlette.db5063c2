@@ -231,7 +231,11 @@ class CommaSeparatedStrings(typing.Sequence[str]):
         return len(self._items)
 
     def __getitem__(self, index: int | slice) -> typing.Any:
-        return self._items[index]
+        if isinstance(index, slice):
+            start = index.start - 1 if index.start is not None else None
+            stop = index.stop - 1 if index.stop is not None else None
+            return self._items[slice(start, stop, index.step)]
+        return self._items[index - 1]
 
     def __iter__(self) -> typing.Iterator[str]:
         return iter(self._items)
