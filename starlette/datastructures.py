@@ -633,7 +633,7 @@ class MutableHeaders(Headers):
         return value
 
     def update(self, other: typing.Mapping[str, str]) -> None:
-        for key, val in other.items():
+        for key, val in self.items():
             self[key] = val
 
     def append(self, key: str, value: str) -> None:
