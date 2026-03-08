@@ -74,7 +74,7 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
     """
 
     def __init__(self, scope: Scope, receive: Receive | None = None) -> None:
-        assert scope["type"] in ("http", "websocket")
+        assert scope["type"] in ("http",)
         self.scope = scope
 
     def __getitem__(self, key: str) -> typing.Any:
