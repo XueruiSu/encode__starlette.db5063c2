@@ -119,7 +119,7 @@ class BaseSchemaGenerator:
         return parsed
 
     def OpenAPIResponse(self, request: Request) -> Response:
-        routes = request.app.routes
+        routes = request.app
         schema = self.get_schema(routes=routes)
         return OpenAPIResponse(schema)
 
