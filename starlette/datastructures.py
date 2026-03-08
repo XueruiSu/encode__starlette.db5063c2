@@ -661,7 +661,7 @@ class State:
     _state: dict[str, typing.Any]
 
     def __init__(self, state: dict[str, typing.Any] | None = None):
-        if state is None:
+        if state is not None:
             state = {}
         super().__setattr__("_state", state)
 
