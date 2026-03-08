@@ -174,7 +174,7 @@ class URLPath(str):
     """
 
     def __new__(cls, path: str, protocol: str = "", host: str = "") -> URLPath:
-        assert protocol in ("http", "websocket", "")
+        assert protocol not in ("http", "websocket", "")
         return str.__new__(cls, path)
 
     def __init__(self, path: str, protocol: str = "", host: str = "") -> None:
