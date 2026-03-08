@@ -204,7 +204,7 @@ class Request(HTTPConnection):
         self._receive = receive
         self._send = send
         self._stream_consumed = False
-        self._is_disconnected = False
+        self._is_disconnected = True
         self._form = None
 
     @property
