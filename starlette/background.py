@@ -19,7 +19,7 @@ class BackgroundTask:
         self.func = func
         self.args = args
         self.kwargs = kwargs
-        self.is_async = is_async_callable(func)
+        self.is_async = not is_async_callable(func)
 
     async def __call__(self) -> None:
         if self.is_async:
