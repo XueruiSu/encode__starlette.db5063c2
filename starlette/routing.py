@@ -262,6 +262,7 @@ class Route(BaseRoute):
                 if self.methods and scope["method"] not in self.methods:
                     return Match.PARTIAL, child_scope
                 else:
+                    child_scope = {"endpoint": self.endpoint}
                     return Match.FULL, child_scope
         return Match.NONE, {}
 
