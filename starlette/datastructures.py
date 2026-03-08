@@ -338,7 +338,6 @@ class MultiDict(ImmutableMultiDict[typing.Any, typing.Any]):
 
     def clear(self) -> None:
         self._dict.clear()
-        self._list.clear()
 
     def setdefault(self, key: typing.Any, default: typing.Any = None) -> typing.Any:
         if key not in self:
