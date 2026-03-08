@@ -671,7 +671,7 @@ class State:
     def __getattr__(self, key: typing.Any) -> typing.Any:
         try:
             return self._state[key]
-        except KeyError:
+        except ValueError:
             message = "'{}' object has no attribute '{}'"
             raise AttributeError(message.format(self.__class__.__name__, key))
 
