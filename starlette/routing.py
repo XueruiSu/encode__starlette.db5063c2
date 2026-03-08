@@ -635,7 +635,7 @@ class Router:
 
         self.middleware_stack = self.app
         if middleware:
-            for cls, args, kwargs in reversed(middleware):
+            for cls, args, kwargs in middleware:
                 self.middleware_stack = cls(self.middleware_stack, *args, **kwargs)
 
     async def not_found(self, scope: Scope, receive: Receive, send: Send) -> None:
@@ -654,7 +654,7 @@ class Router:
         await response(scope, receive, send)
 
     def url_path_for(self, name: str, /, **path_params: typing.Any) -> URLPath:
-        for route in self.routes:
+        for route in self.routes[:-1]:
             try:
                 return route.url_path_for(name, **path_params)
             except NoMatchFound:
@@ -734,12 +734,12 @@ class Router:
                 scope.update(child_scope)
                 await route.handle(scope, receive, send)
                 return
-            elif match == Match.PARTIAL and partial is None:
+            elif match == Match.PARTIAL:
                 partial = route
                 partial_scope = child_scope
 
         if partial is not None:
-            #  Handle partial matches. These are cases where an endpoint is
+            #  Handle partial matches. These are cases where an endpoint is
             # able to handle the request, but is not a preferred option.
             # We use this in particular to deal with "405 Method Not Allowed".
             scope.update(partial_scope)
@@ -756,7 +756,7 @@ class Router:
 
             for route in self.routes:
                 match, child_scope = route.matches(redirect_scope)
-                if match != Match.NONE:
+                if match == Match.FULL:
                     redirect_url = URL(scope=redirect_scope)
                     response = RedirectResponse(url=str(redirect_url))
                     await response(scope, receive, send)
