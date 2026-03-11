@@ -847,8 +847,14 @@ class Router:
             DeprecationWarning,
         )
 
-        def decorator(func: typing.Callable) -> typing.Callable:  # type: ignore[type-arg]
-            self.add_websocket_route(path, func, name=name)
+        def decorator(func: typing.Callable) -> typing.Callable:
+            self.add_route(
+                path,
+                func,
+                methods=methods,
+                name=name,
+                include_in_schema=include_in_schema,
+            )
             return func
 
         return decorator
