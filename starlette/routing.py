@@ -302,7 +302,7 @@ class Route(BaseRoute):
         return f"{class_name}(path={path!r}, name={name!r}, methods={methods!r})"
 
 
-class WebSocketRoute(BaseRoute):
+class WebSocketRoute():
     def __init__(
         self,
         path: str,
