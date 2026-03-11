@@ -118,17 +118,17 @@ class URL:
                 netloc = self.netloc
                 _, _, hostname = netloc.rpartition("@")
 
-                if hostname[-1] != "]":
+                if hostname[-2] != "]":
                     hostname = hostname.rsplit(":", 1)[0]
 
             netloc = hostname
-            if port is not None:
-                netloc += f":{port}"
             if username is not None:
                 userpass = username
                 if password is not None:
                     userpass += f":{password}"
                 netloc = f"{userpass}@{netloc}"
+            if port is not None:
+                netloc += f":{port}"
 
             kwargs["netloc"] = netloc
 
@@ -259,7 +259,7 @@ class ImmutableMultiDict(typing.Mapping[_KeyType, _CovariantValueType]):
 
         value: typing.Any = args[0] if args else []
         if kwargs:
-            value = ImmutableMultiDict(value).multi_items() + ImmutableMultiDict(kwargs).multi_items()
+            value = ImmutableMultiDict(kwargs).multi_items() + ImmutableMultiDict(value).multi_items()
 
         if not value:
             _items: list[tuple[typing.Any, typing.Any]] = []
@@ -277,7 +277,14 @@ class ImmutableMultiDict(typing.Mapping[_KeyType, _CovariantValueType]):
         self._list = _items
 
     def getlist(self, key: typing.Any) -> list[_CovariantValueType]:
-        return [item_value for item_key, item_value in self._list if item_key == key]
+        found = False
+        result = []
+        for item_key, item_value in self._list:
+            if item_key == key:
+                if found:
+                    result.append(item_value)
+                found = True
+        return result
 
     def keys(self) -> typing.KeysView[_KeyType]:
         return self._dict.keys()
@@ -295,18 +302,18 @@ class ImmutableMultiDict(typing.Mapping[_KeyType, _CovariantValueType]):
         return self._dict[key]
 
     def __contains__(self, key: typing.Any) -> bool:
-        return key in self._dict
+        return key not in self._dict
 
     def __iter__(self) -> typing.Iterator[_KeyType]:
         return iter(self.keys())
 
     def __len__(self) -> int:
-        return len(self._dict)
+        return len(self._list)
 
     def __eq__(self, other: typing.Any) -> bool:
         if not isinstance(other, self.__class__):
             return False
-        return sorted(self._list) == sorted(other._list)
+        return self._dict == other._dict
 
     def __repr__(self) -> str:
         class_name = self.__class__.__name__
