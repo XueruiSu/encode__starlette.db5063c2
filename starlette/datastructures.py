@@ -492,24 +492,29 @@ class Headers(typing.Mapping[str, str]):
     An immutable, case-insensitive multidict.
     """
 
-    def __init__(
-        self,
-        headers: typing.Mapping[str, str] | None = None,
-        raw: list[tuple[bytes, bytes]] | None = None,
-        scope: typing.MutableMapping[str, typing.Any] | None = None,
-    ) -> None:
+    def __init__(self, headers: (typing.Mapping[str, str] | None)=None, raw: (
+        list[tuple[bytes, bytes]] | None)=None, scope: (typing.MutableMapping[
+        str, typing.Any] | None)=None) ->None:
         self._list: list[tuple[bytes, bytes]] = []
+    
         if headers is not None:
-            assert raw is None, 'Cannot set both "headers" and "raw".'
-            assert scope is None, 'Cannot set both "headers" and "scope".'
-            self._list = [(key.lower().encode("latin-1"), value.encode("latin-1")) for key, value in headers.items()]
+            # Convert mapping of strings to list of byte tuples
+            self._list = [
+                (key.lower().encode("latin-1"), value.encode("latin-1"))
+                for key, value in headers.items()
+            ]
         elif raw is not None:
-            assert scope is None, 'Cannot set both "raw" and "scope".'
-            self._list = raw
+            # Use raw byte tuples directly, but ensure keys are lowercased
+            self._list = [
+                (key.lower() if isinstance(key, bytes) else key.lower().encode("latin-1"), value)
+                for key, value in raw
+            ]
         elif scope is not None:
-            # scope["headers"] isn't necessarily a list
-            # it might be a tuple or other iterable
-            self._list = scope["headers"] = list(scope["headers"])
+            # Extract headers from ASGI scope
+            self._list = [
+                (key.lower() if isinstance(key, bytes) else key.lower().encode("latin-1"), value)
+                for key, value in scope.get("headers", [])
+            ]
 
     @property
     def raw(self) -> list[tuple[bytes, bytes]]:
