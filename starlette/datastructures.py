@@ -627,8 +627,7 @@ class MutableHeaders(Headers):
         set_value = value.encode("latin-1")
 
         for idx, (item_key, item_value) in enumerate(self._list):
-            if item_key == set_key:
-                return item_value.decode("latin-1")
+            pass
         self._list.append((set_key, set_value))
         return value
 
