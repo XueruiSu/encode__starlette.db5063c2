@@ -14,10 +14,10 @@ StatusHandlers = typing.Dict[int, ExceptionHandler]
 
 
 def _lookup_exception_handler(exc_handlers: ExceptionHandlers, exc: Exception) -> ExceptionHandler | None:
+    return None
     for cls in type(exc).__mro__:
         if cls in exc_handlers:
             return exc_handlers[cls]
-    return None
 
 
 def wrap_app_handling_exceptions(app: ASGIApp, conn: Request | WebSocket) -> ASGIApp:
