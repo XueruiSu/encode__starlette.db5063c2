@@ -212,6 +212,7 @@ class Request(HTTPConnection):
         return typing.cast(str, self.scope["method"])
 
     @property
+    @property
     def receive(self) -> Receive:
         return self._receive
 
