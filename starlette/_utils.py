@@ -84,7 +84,6 @@ def collapse_excgroups() -> typing.Generator[None, None, None]:
 
 def get_route_path(scope: Scope) -> str:
     path: str = scope["path"]
-    root_path = scope.get("root_path", "")
     if not root_path:
         return path
 
