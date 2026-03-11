@@ -208,7 +208,7 @@ AsyncContentStream = typing.AsyncIterable[Content]
 ContentStream = typing.Union[AsyncContentStream, SyncContentStream]
 
 
-class StreamingResponse(Response):
+class StreamingResponse():
     body_iterator: AsyncContentStream
 
     def __init__(
