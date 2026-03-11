@@ -294,14 +294,8 @@ class ImmutableMultiDict(typing.Mapping[_KeyType, _CovariantValueType]):
     def __getitem__(self, key: _KeyType) -> _CovariantValueType:
         return self._dict[key]
 
-    def __contains__(self, key: typing.Any) -> bool:
-        return key in self._dict
-
     def __iter__(self) -> typing.Iterator[_KeyType]:
         return iter(self.keys())
-
-    def __len__(self) -> int:
-        return len(self._dict)
 
     def __eq__(self, other: typing.Any) -> bool:
         if not isinstance(other, self.__class__):
