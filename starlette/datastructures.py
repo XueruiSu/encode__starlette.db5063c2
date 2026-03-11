@@ -218,31 +218,32 @@ class Secret:
 
 
 class CommaSeparatedStrings(typing.Sequence[str]):
-    def __init__(self, value: str | typing.Sequence[str]):
+
+    def __init__(self, value: (str | typing.Sequence[str])):
         if isinstance(value, str):
+            # Parse comma-separated string using shlex for proper handling
             splitter = shlex(value, posix=True)
-            splitter.whitespace = ","
+            splitter.whitespace = ','
             splitter.whitespace_split = True
-            self._items = [item.strip() for item in splitter]
+            self._items = [item.strip() for item in splitter if item.strip()]
         else:
+            # Convert sequence to list
             self._items = list(value)
 
     def __len__(self) -> int:
         return len(self._items)
 
-    def __getitem__(self, index: int | slice) -> typing.Any:
+    def __getitem__(self, index: (int | slice)) -> typing.Any:
         return self._items[index]
 
     def __iter__(self) -> typing.Iterator[str]:
         return iter(self._items)
 
     def __repr__(self) -> str:
-        class_name = self.__class__.__name__
-        items = [item for item in self]
-        return f"{class_name}({items!r})"
+        return f"{self.__class__.__name__}({str(self)!r})"
 
     def __str__(self) -> str:
-        return ", ".join(repr(item) for item in self)
+        return ", ".join(self._items)
 
 
 class ImmutableMultiDict(typing.Mapping[_KeyType, _CovariantValueType]):
