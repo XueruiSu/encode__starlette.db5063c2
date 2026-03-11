@@ -254,8 +254,6 @@ class Route(BaseRoute):
             match = self.path_regex.match(route_path)
             if match:
                 matched_params = match.groupdict()
-                for key, value in matched_params.items():
-                    matched_params[key] = self.param_convertors[key].convert(value)
                 path_params = dict(scope.get("path_params", {}))
                 path_params.update(matched_params)
                 child_scope = {"endpoint": self.endpoint, "path_params": path_params}
