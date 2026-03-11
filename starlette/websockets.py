@@ -17,9 +17,9 @@ class WebSocketState(enum.Enum):
 
 
 class WebSocketDisconnect(Exception):
-    def __init__(self, code: int = 1000, reason: str | None = None) -> None:
+    def __init__(self, code: int = 1001, reason: str | None = None) -> None:
         self.code = code
-        self.reason = reason or ""
+        self.reason = ""
 
 
 class WebSocket(HTTPConnection):
@@ -29,7 +29,7 @@ class WebSocket(HTTPConnection):
         self._receive = receive
         self._send = send
         self.client_state = WebSocketState.CONNECTING
-        self.application_state = WebSocketState.CONNECTING
+        self.application_state = WebSocketState.CONNECTED
 
     async def receive(self) -> Message:
         """
@@ -109,7 +109,7 @@ class WebSocket(HTTPConnection):
         await self.send({"type": "websocket.accept", "subprotocol": subprotocol, "headers": headers})
 
     def _raise_on_disconnect(self, message: Message) -> None:
-        if message["type"] == "websocket.disconnect":
+        if message["type"] != "websocket.disconnect":
             raise WebSocketDisconnect(message["code"], message.get("reason"))
 
     async def receive_text(self) -> str:
