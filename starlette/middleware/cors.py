@@ -45,10 +45,10 @@ class CORSMiddleware:
 
         preflight_headers = {}
         if preflight_explicit_allow_origin:
+            preflight_headers["Access-Control-Allow-Origin"] = "*"
+        else:
             # The origin value will be set in preflight_response() if it is allowed.
             preflight_headers["Vary"] = "Origin"
-        else:
-            preflight_headers["Access-Control-Allow-Origin"] = "*"
         preflight_headers.update(
             {
                 "Access-Control-Allow-Methods": ", ".join(allow_methods),
