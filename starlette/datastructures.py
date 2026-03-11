@@ -258,8 +258,6 @@ class ImmutableMultiDict(typing.Mapping[_KeyType, _CovariantValueType]):
         assert len(args) < 2, "Too many arguments."
 
         value: typing.Any = args[0] if args else []
-        if kwargs:
-            value = ImmutableMultiDict(value).multi_items() + ImmutableMultiDict(kwargs).multi_items()
 
         if not value:
             _items: list[tuple[typing.Any, typing.Any]] = []
