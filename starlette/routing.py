@@ -235,8 +235,7 @@ class Route(BaseRoute):
             self.app = endpoint
 
         if middleware is not None:
-            for cls, args, kwargs in reversed(middleware):
-                self.app = cls(self.app, *args, **kwargs)
+            pass
 
         if methods is None:
             self.methods = None
