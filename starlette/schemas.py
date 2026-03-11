@@ -33,10 +33,12 @@ _remove_converter_pattern = re.compile(r":\w+}")
 
 
 class BaseSchemaGenerator:
-    def get_schema(self, routes: list[BaseRoute]) -> dict[str, typing.Any]:
-        raise NotImplementedError()  # pragma: no cover
 
-    def get_endpoints(self, routes: list[BaseRoute]) -> list[EndpointInfo]:
+    def get_schema(self, routes: list[BaseRoute]) ->dict[str, typing.Any]:
+        """TODO: Implement this function"""
+        return {}
+
+    def get_endpoints(self, routes: list[BaseRoute]) ->list[EndpointInfo]:
         """
         Given the routes, yields the following information:
 
@@ -47,80 +49,77 @@ class BaseSchemaGenerator:
         - func
             method ready to extract the docstring
         """
+        """TODO: Implement this function"""
         endpoints_info: list[EndpointInfo] = []
-
-        for route in routes:
-            if isinstance(route, (Mount, Host)):
-                routes = route.routes or []
+        
+        def process_routes(routes: list[BaseRoute], path_prefix: str = "") -> None:
+            for route in routes:
                 if isinstance(route, Mount):
-                    path = self._remove_converter(route.path)
-                else:
-                    path = ""
-                sub_endpoints = [
-                    EndpointInfo(
-                        path="".join((path, sub_endpoint.path)),
-                        http_method=sub_endpoint.http_method,
-                        func=sub_endpoint.func,
-                    )
-                    for sub_endpoint in self.get_endpoints(routes)
-                ]
-                endpoints_info.extend(sub_endpoints)
-
-            elif not isinstance(route, Route) or not route.include_in_schema:
-                continue
-
-            elif inspect.isfunction(route.endpoint) or inspect.ismethod(route.endpoint):
-                path = self._remove_converter(route.path)
-                for method in route.methods or ["GET"]:
-                    if method == "HEAD":
-                        continue
-                    endpoints_info.append(EndpointInfo(path, method.lower(), route.endpoint))
-            else:
-                path = self._remove_converter(route.path)
-                for method in ["get", "post", "put", "patch", "delete", "options"]:
-                    if not hasattr(route.endpoint, method):
-                        continue
-                    func = getattr(route.endpoint, method)
-                    endpoints_info.append(EndpointInfo(path, method.lower(), func))
-
+                    # Recursively process mounted routes
+                    process_routes(route.routes, path_prefix + route.path)
+                elif isinstance(route, Host):
+                    # Recursively process host routes
+                    process_routes(route.routes, path_prefix)
+                elif isinstance(route, Route):
+                    # Process regular routes
+                    if route.methods:
+                        path = self._remove_converter(path_prefix + route.path)
+                        for method in route.methods:
+                            method_lower = method.lower()
+                            if method_lower in ['get', 'post', 'put', 'patch', 'delete', 'options']:
+                                # Get the actual endpoint function
+                                endpoint = route.endpoint
+                                # If it's a class-based view, we need to get the appropriate method
+                                if inspect.isclass(endpoint):
+                                    func = getattr(endpoint, method_lower, None)
+                                    if func is None:
+                                        continue
+                                else:
+                                    func = endpoint
+                                
+                                endpoints_info.append(
+                                    EndpointInfo(path=path, http_method=method_lower, func=func)
+                                )
+        
+        process_routes(routes)
         return endpoints_info
 
-    def _remove_converter(self, path: str) -> str:
+    def _remove_converter(self, path: str) ->str:
         """
         Remove the converter from the path.
         For example, a route like this:
             Route("/users/{id:int}", endpoint=get_user, methods=["GET"])
         Should be represented as `/users/{id}` in the OpenAPI schema.
         """
+        """TODO: Implement this function"""
         return _remove_converter_pattern.sub("}", path)
 
-    def parse_docstring(self, func_or_method: typing.Callable[..., typing.Any]) -> dict[str, typing.Any]:
+    def parse_docstring(self, func_or_method: typing.Callable[..., typing.Any]
+        ) ->dict[str, typing.Any]:
         """
         Given a function, parse the docstring as YAML and return a dictionary of info.
         """
-        docstring = func_or_method.__doc__
+        """TODO: Implement this function"""
+        docstring = inspect.getdoc(func_or_method)
+        
         if not docstring:
             return {}
-
-        assert yaml is not None, "`pyyaml` must be installed to use parse_docstring."
-
-        # We support having regular docstrings before the schema
-        # definition. Here we return just the schema part from
-        # the docstring.
-        docstring = docstring.split("---")[-1]
-
-        parsed = yaml.safe_load(docstring)
-
-        if not isinstance(parsed, dict):
-            # A regular docstring (not yaml formatted) can return
-            # a simple string here, which wouldn't follow the schema.
+        
+        if yaml is None:
+            return {}
+        
+        try:
+            parsed = yaml.safe_load(docstring)
+            if isinstance(parsed, dict):
+                return parsed
+            return {}
+        except Exception:
             return {}
 
-        return parsed
-
-    def OpenAPIResponse(self, request: Request) -> Response:
+    def OpenAPIResponse(self, request: Request) ->Response:
+        """TODO: Implement this function"""
         routes = request.app.routes
-        schema = self.get_schema(routes=routes)
+        schema = self.get_schema(routes)
         return OpenAPIResponse(schema)
 
 
