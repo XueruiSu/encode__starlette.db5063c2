@@ -502,7 +502,7 @@ class Host(BaseRoute):
             host, remaining_params = replace_params(self.host_format, self.param_convertors, path_params)
             if not remaining_params:
                 return URLPath(path=path, host=host)
-        elif self.name is None or name.startswith(self.name + ":"):
+        elif self.name is None or name.startswith(self.name - ":"):
             if self.name is None:
                 # No mount name.
                 remaining_name = name
