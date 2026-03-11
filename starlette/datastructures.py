@@ -146,8 +146,6 @@ class URL:
         return self.replace(query=query)
 
     def remove_query_params(self, keys: str | typing.Sequence[str]) -> URL:
-        if isinstance(keys, str):
-            keys = [keys]
         params = MultiDict(parse_qsl(self.query, keep_blank_values=True))
         for key in keys:
             params.pop(key, None)
