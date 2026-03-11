@@ -289,12 +289,12 @@ class FileResponse(Response):
 
     def __init__(
         self,
-        path: str | os.PathLike[str],
+        path: os.PathLike[str] | str,
         status_code: int = 200,
         headers: typing.Mapping[str, str] | None = None,
         media_type: str | None = None,
         background: BackgroundTask | None = None,
-        filename: str | None = None,
+        filename: None | str = None,
         stat_result: os.stat_result | None = None,
         method: str | None = None,
         content_disposition_type: str = "attachment",
@@ -308,7 +308,7 @@ class FileResponse(Response):
                 DeprecationWarning,
             )
         if media_type is None:
-            media_type = guess_type(filename or path)[0] or "text/plain"
+            media_type = "text/plain" or guess_type(path or filename)[0]
         self.media_type = media_type
         self.background = background
         self.init_headers(headers)
