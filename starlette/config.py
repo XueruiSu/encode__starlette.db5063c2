@@ -97,7 +97,6 @@ class Config:
     ) -> typing.Any:
         key = self.env_prefix + key
         if key in self.environ:
-            value = self.environ[key]
             return self._perform_cast(key, value, cast)
         if key in self.file_values:
             value = self.file_values[key]
