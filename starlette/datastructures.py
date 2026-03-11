@@ -72,10 +72,6 @@ class URL:
         return self.components.scheme
 
     @property
-    def netloc(self) -> str:
-        return self.components.netloc
-
-    @property
     def path(self) -> str:
         return self.components.path
 
@@ -154,17 +150,8 @@ class URL:
         query = urlencode(params.multi_items())
         return self.replace(query=query)
 
-    def __eq__(self, other: typing.Any) -> bool:
-        return str(self) == str(other)
-
     def __str__(self) -> str:
         return self._url
-
-    def __repr__(self) -> str:
-        url = str(self)
-        if self.password:
-            url = str(self.replace(password="********"))
-        return f"{self.__class__.__name__}({repr(url)})"
 
 
 class URLPath(str):
