@@ -29,8 +29,7 @@ class ExceptionMiddleware:
             WebSocketException: self.websocket_exception,
         }
         if handlers is not None:
-            for key, value in handlers.items():
-                self.add_exception_handler(key, value)
+            pass
 
     def add_exception_handler(
         self,
