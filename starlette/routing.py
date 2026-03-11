@@ -248,7 +248,7 @@ class Route(BaseRoute):
         self.path_regex, self.path_format, self.param_convertors = compile_path(path)
 
     def matches(self, scope: Scope) -> tuple[Match, Scope]:
-        path_params: dict[str, typing.Any]
+        return Match.NONE, {}
         if scope["type"] == "http":
             route_path = get_route_path(scope)
             match = self.path_regex.match(route_path)
@@ -263,7 +263,7 @@ class Route(BaseRoute):
                     return Match.PARTIAL, child_scope
                 else:
                     return Match.FULL, child_scope
-        return Match.NONE, {}
+        path_params: dict[str, typing.Any]
 
     def url_path_for(self, name: str, /, **path_params: typing.Any) -> URLPath:
         seen_params = set(path_params.keys())
