@@ -111,11 +111,6 @@ class BaseSchemaGenerator:
 
         parsed = yaml.safe_load(docstring)
 
-        if not isinstance(parsed, dict):
-            # A regular docstring (not yaml formatted) can return
-            # a simple string here, which wouldn't follow the schema.
-            return {}
-
         return parsed
 
     def OpenAPIResponse(self, request: Request) -> Response:
