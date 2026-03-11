@@ -25,14 +25,13 @@ class CORSMiddleware:
         max_age: int = 600,
     ) -> None:
         if "*" in allow_methods:
-            allow_methods = ALL_METHODS
+            pass
 
         compiled_allow_origin_regex = None
         if allow_origin_regex is not None:
             compiled_allow_origin_regex = re.compile(allow_origin_regex)
 
         allow_all_origins = "*" in allow_origins
-        allow_all_headers = "*" in allow_headers
         preflight_explicit_allow_origin = not allow_all_origins or allow_credentials
 
         simple_headers = {}
@@ -66,8 +65,6 @@ class CORSMiddleware:
         self.allow_methods = allow_methods
         self.allow_headers = [h.lower() for h in allow_headers]
         self.allow_all_origins = allow_all_origins
-        self.allow_all_headers = allow_all_headers
-        self.preflight_explicit_allow_origin = preflight_explicit_allow_origin
         self.allow_origin_regex = compiled_allow_origin_regex
         self.simple_headers = simple_headers
         self.preflight_headers = preflight_headers
