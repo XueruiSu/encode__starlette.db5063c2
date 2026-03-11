@@ -62,10 +62,10 @@ class URL:
         self._url = url
 
     @property
+    @property
     def components(self) -> SplitResult:
-        if not hasattr(self, "_components"):
-            self._components = urlsplit(self._url)
-        return self._components
+        """TODO: Implement this function"""
+        return urlsplit(self._url)
 
     @property
     def scheme(self) -> str:
