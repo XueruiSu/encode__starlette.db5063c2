@@ -27,16 +27,11 @@ from starlette.types import Receive, Scope, Send
 
 class Response:
     media_type = None
-    charset = "utf-8"
+    charset = 'utf-8'
 
-    def __init__(
-        self,
-        content: typing.Any = None,
-        status_code: int = 200,
-        headers: typing.Mapping[str, str] | None = None,
-        media_type: str | None = None,
-        background: BackgroundTask | None = None,
-    ) -> None:
+    def __init__(self, content: typing.Any=None, status_code: int=200,
+        headers: (typing.Mapping[str, str] | None)=None, media_type: (str |
+        None)=None, background: (BackgroundTask | None)=None) ->None:
         self.status_code = status_code
         if media_type is not None:
             self.media_type = media_type
@@ -44,67 +39,62 @@ class Response:
         self.body = self.render(content)
         self.init_headers(headers)
 
-    def render(self, content: typing.Any) -> bytes | memoryview:
+    def render(self, content: typing.Any) ->(bytes | memoryview):
         if content is None:
             return b""
         if isinstance(content, (bytes, memoryview)):
             return content
-        return content.encode(self.charset)  # type: ignore
+        return content.encode(self.charset)
 
-    def init_headers(self, headers: typing.Mapping[str, str] | None = None) -> None:
+    def init_headers(self, headers: (typing.Mapping[str, str] | None)=None
+        ) ->None:
         if headers is None:
             raw_headers: list[tuple[bytes, bytes]] = []
-            populate_content_length = True
-            populate_content_type = True
+            populated_headers = MutableHeaders(raw=raw_headers)
+        elif isinstance(headers, MutableHeaders):
+            raw_headers = list(headers.raw)
+            populated_headers = MutableHeaders(raw=raw_headers)
         else:
-            raw_headers = [(k.lower().encode("latin-1"), v.encode("latin-1")) for k, v in headers.items()]
-            keys = [h[0] for h in raw_headers]
-            populate_content_length = b"content-length" not in keys
-            populate_content_type = b"content-type" not in keys
-
-        body = getattr(self, "body", None)
-        if (
-            body is not None
-            and populate_content_length
-            and not (self.status_code < 200 or self.status_code in (204, 304))
-        ):
+            raw_headers = [
+                (k.lower().encode("latin-1"), v.encode("latin-1"))
+                for k, v in headers.items()
+            ]
+            populated_headers = MutableHeaders(raw=raw_headers)
+        
+        body = getattr(self, "body", b"")
+        if body and "content-length" not in populated_headers:
             content_length = str(len(body))
-            raw_headers.append((b"content-length", content_length.encode("latin-1")))
-
+            populated_headers["content-length"] = content_length
+        
         content_type = self.media_type
-        if content_type is not None and populate_content_type:
-            if content_type.startswith("text/") and "charset=" not in content_type.lower():
-                content_type += "; charset=" + self.charset
-            raw_headers.append((b"content-type", content_type.encode("latin-1")))
-
+        if content_type is not None and "content-type" not in populated_headers:
+            if (content_type.startswith("text/") or 
+                content_type == "application/json"):
+                content_type = content_type + "; charset=" + self.charset
+            populated_headers["content-type"] = content_type
+        
         self.raw_headers = raw_headers
+        self._headers = populated_headers
 
     @property
-    def headers(self) -> MutableHeaders:
-        if not hasattr(self, "_headers"):
-            self._headers = MutableHeaders(raw=self.raw_headers)
+    def headers(self) ->MutableHeaders:
         return self._headers
 
-    def set_cookie(
-        self,
-        key: str,
-        value: str = "",
-        max_age: int | None = None,
-        expires: datetime | str | int | None = None,
-        path: str | None = "/",
-        domain: str | None = None,
-        secure: bool = False,
-        httponly: bool = False,
-        samesite: typing.Literal["lax", "strict", "none"] | None = "lax",
-    ) -> None:
-        cookie: http.cookies.BaseCookie[str] = http.cookies.SimpleCookie()
+    def set_cookie(self, key: str, value: str='', max_age: (int | None)=
+        None, expires: (datetime | str | int | None)=None, path: (str |
+        None)='/', domain: (str | None)=None, secure: bool=False, httponly:
+        bool=False, samesite: (typing.Literal['lax', 'strict', 'none'] |
+        None)='lax') ->None:
+        cookie: http.cookies.SimpleCookie = http.cookies.SimpleCookie()
         cookie[key] = value
         if max_age is not None:
             cookie[key]["max-age"] = max_age
         if expires is not None:
             if isinstance(expires, datetime):
                 cookie[key]["expires"] = format_datetime(expires, usegmt=True)
-            else:
+            elif isinstance(expires, str):
+                cookie[key]["expires"] = expires
+            elif isinstance(expires, int):
                 cookie[key]["expires"] = expires
         if path is not None:
             cookie[key]["path"] = path
@@ -115,26 +105,16 @@ class Response:
         if httponly:
             cookie[key]["httponly"] = True
         if samesite is not None:
-            assert samesite.lower() in [
-                "strict",
-                "lax",
-                "none",
-            ], "samesite must be either 'strict', 'lax' or 'none'"
             cookie[key]["samesite"] = samesite
         cookie_val = cookie.output(header="").strip()
-        self.raw_headers.append((b"set-cookie", cookie_val.encode("latin-1")))
+        self.headers.append("set-cookie", cookie_val)
 
-    def delete_cookie(
-        self,
-        key: str,
-        path: str = "/",
-        domain: str | None = None,
-        secure: bool = False,
-        httponly: bool = False,
-        samesite: typing.Literal["lax", "strict", "none"] | None = "lax",
-    ) -> None:
+    def delete_cookie(self, key: str, path: str='/', domain: (str | None)=
+        None, secure: bool=False, httponly: bool=False, samesite: (typing.
+        Literal['lax', 'strict', 'none'] | None)='lax') ->None:
         self.set_cookie(
-            key,
+            key=key,
+            value="",
             max_age=0,
             expires=0,
             path=path,
@@ -144,17 +124,12 @@ class Response:
             samesite=samesite,
         )
 
-    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        prefix = "websocket." if scope["type"] == "websocket" else ""
-        await send(
-            {
-                "type": prefix + "http.response.start",
-                "status": self.status_code,
-                "headers": self.raw_headers,
-            }
-        )
-        await send({"type": prefix + "http.response.body", "body": self.body})
-
+    async def __call__(self, scope: Scope, receive: Receive, send: Send
+        ) ->None:
+        prefix = 'websocket.' if scope['type'] == 'websocket' else ''
+        await send({'type': prefix + 'http.response.start', 'status': self.
+            status_code, 'headers': self.raw_headers})
+        await send({'type': prefix + 'http.response.body', 'body': self.body})
         if self.background is not None:
             await self.background()
 
