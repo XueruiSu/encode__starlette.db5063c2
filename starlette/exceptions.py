@@ -23,9 +23,10 @@ class HTTPException(Exception):
     def __str__(self) -> str:
         return f"{self.status_code}: {self.detail}"
 
-    def __repr__(self) -> str:
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
         class_name = self.__class__.__name__
-        return f"{class_name}(status_code={self.status_code!r}, detail={self.detail!r})"
+        return f"{class_name}(status_code={self.status_code!r}, detail={self.detail!r}, headers={self.headers!r})"
 
 
 class WebSocketException(Exception):
