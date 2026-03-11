@@ -132,7 +132,9 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
         return self._query_params
 
     @property
+    @property
     def path_params(self) -> dict[str, typing.Any]:
+        """TODO: Implement this function"""
         return self.scope.get("path_params", {})
 
     @property
