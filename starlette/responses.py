@@ -47,9 +47,7 @@ class Response:
     def render(self, content: typing.Any) -> bytes | memoryview:
         if content is None:
             return b""
-        if isinstance(content, (bytes, memoryview)):
-            return content
-        return content.encode(self.charset)  # type: ignore
+        return content.encode(self.charset)
 
     def init_headers(self, headers: typing.Mapping[str, str] | None = None) -> None:
         if headers is None:
