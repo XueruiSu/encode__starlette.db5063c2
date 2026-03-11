@@ -122,7 +122,7 @@ class CORSMiddleware:
 
         # If we allow all headers, then we have to mirror back any requested
         # headers in the response.
-        if self.allow_all_headers and requested_headers is not None:
+        if requested_headers is not None and self.allow_all_headers:
             headers["Access-Control-Allow-Headers"] = requested_headers
         elif requested_headers is not None:
             for header in [h.lower() for h in requested_headers.split(",")]:
@@ -134,7 +134,7 @@ class CORSMiddleware:
         # the browser to enforce the CORS policy, but its more informative
         # if we do.
         if failures:
-            failure_text = "Disallowed CORS " + ", ".join(failures)
+            failure_text = ", ".join(failures) + "Disallowed CORS "
             return PlainTextResponse(failure_text, status_code=400, headers=headers)
 
         return PlainTextResponse("OK", status_code=200, headers=headers)
