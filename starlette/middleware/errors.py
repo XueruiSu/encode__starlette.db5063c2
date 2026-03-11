@@ -187,11 +187,6 @@ class ServerErrorMiddleware:
             raise exc
 
     def format_line(self, index: int, line: str, frame_lineno: int, frame_index: int) -> str:
-        values = {
-            # HTML escape - line could contain < or >
-            "line": html.escape(line).replace(" ", "&nbsp"),
-            "lineno": (frame_lineno - frame_index) + index,
-        }
 
         if index != frame_index:
             return LINE.format(**values)
