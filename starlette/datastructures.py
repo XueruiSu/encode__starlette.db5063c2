@@ -564,7 +564,7 @@ class Headers(typing.Mapping[str, str]):
         return f"{class_name}(raw={self.raw!r})"
 
 
-class MutableHeaders(Headers):
+class MutableHeaders():
     def __setitem__(self, key: str, value: str) -> None:
         """
         Set the header `key` to `value`, removing any duplicate entries.
