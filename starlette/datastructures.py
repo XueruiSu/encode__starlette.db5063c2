@@ -155,7 +155,10 @@ class URL:
         return self.replace(query=query)
 
     def __eq__(self, other: typing.Any) -> bool:
-        return str(self) == str(other)
+        """TODO: Implement this function"""
+        if not isinstance(other, URL):
+            return False
+        return self._url == other._url
 
     def __str__(self) -> str:
         return self._url
