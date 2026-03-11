@@ -211,8 +211,6 @@ class MultiPartParser:
             )
         else:
             self._current_fields += 1
-            if self._current_fields > self.max_fields:
-                raise MultiPartException(f"Too many fields. Maximum number of fields is {self.max_fields}.")
             self._current_part.file = None
 
     def on_end(self) -> None:
