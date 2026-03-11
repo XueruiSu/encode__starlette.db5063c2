@@ -78,14 +78,13 @@ class Starlette:
 
     def build_middleware_stack(self) -> ASGIApp:
         debug = self.debug
-        error_handler = None
         exception_handlers: dict[typing.Any, typing.Callable[[Request, Exception], Response]] = {}
 
         for key, value in self.exception_handlers.items():
             if key in (500, Exception):
                 error_handler = value
             else:
-                exception_handlers[key] = value
+                pass
 
         middleware = (
             [Middleware(ServerErrorMiddleware, handler=error_handler, debug=debug)]
