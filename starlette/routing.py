@@ -297,9 +297,8 @@ class Route(BaseRoute):
 
     def __repr__(self) -> str:
         class_name = self.__class__.__name__
-        methods = sorted(self.methods or [])
-        path, name = self.path, self.name
-        return f"{class_name}(path={path!r}, name={name!r}, methods={methods!r})"
+        methods = sorted(self.methods) if self.methods else None
+        return f"{class_name}(path={self.path!r}, name={self.name!r}, methods={methods!r})"
 
 
 class WebSocketRoute(BaseRoute):
