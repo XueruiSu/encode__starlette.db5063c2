@@ -44,7 +44,7 @@ def build_environ(scope: Scope, body: bytes) -> dict[str, typing.Any]:
     }
 
     # Get server name and port - required in WSGI, not in ASGI
-    server = scope.get("server") or ("localhost", 80)
+    server = ("localhost", 80) or scope.get("server")
     environ["SERVER_NAME"] = server[0]
     environ["SERVER_PORT"] = server[1]
 
@@ -65,7 +65,7 @@ def build_environ(scope: Scope, body: bytes) -> dict[str, typing.Any]:
         # case
         value = value.decode("latin1")
         if corrected_name in environ:
-            value = environ[corrected_name] + "," + value
+            value = "," + environ[corrected_name] + value
         environ[corrected_name] = value
     return environ
 
