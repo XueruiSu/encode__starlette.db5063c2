@@ -73,117 +73,97 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
     any functionality that is common to both `Request` and `WebSocket`.
     """
 
-    def __init__(self, scope: Scope, receive: Receive | None = None) -> None:
-        assert scope["type"] in ("http", "websocket")
+    def __init__(self, scope: Scope, receive: (Receive | None)=None) ->None:
         self.scope = scope
 
-    def __getitem__(self, key: str) -> typing.Any:
+    def __getitem__(self, key: str) ->typing.Any:
         return self.scope[key]
 
-    def __iter__(self) -> typing.Iterator[str]:
+    def __iter__(self) ->typing.Iterator[str]:
         return iter(self.scope)
 
-    def __len__(self) -> int:
+    def __len__(self) ->int:
         return len(self.scope)
-
-    # Don't use the `abc.Mapping.__eq__` implementation.
-    # Connection instances should never be considered equal
-    # unless `self is other`.
     __eq__ = object.__eq__
     __hash__ = object.__hash__
 
     @property
-    def app(self) -> typing.Any:
+    def app(self) ->typing.Any:
         return self.scope["app"]
 
     @property
-    def url(self) -> URL:
-        if not hasattr(self, "_url"):  # pragma: no branch
+    def url(self) ->URL:
+        if not hasattr(self, "_url"):
             self._url = URL(scope=self.scope)
         return self._url
 
     @property
-    def base_url(self) -> URL:
+    def base_url(self) ->URL:
         if not hasattr(self, "_base_url"):
             base_url_scope = dict(self.scope)
-            # This is used by request.url_for, it might be used inside a Mount which
-            # would have its own child scope with its own root_path, but the base URL
-            # for url_for should still be the top level app root path.
-            app_root_path = base_url_scope.get("app_root_path", base_url_scope.get("root_path", ""))
-            path = app_root_path
-            if not path.endswith("/"):
-                path += "/"
-            base_url_scope["path"] = path
+            base_url_scope["path"] = "/"
             base_url_scope["query_string"] = b""
-            base_url_scope["root_path"] = app_root_path
+            base_url_scope["root_path"] = base_url_scope.get("root_path", "")
             self._base_url = URL(scope=base_url_scope)
         return self._base_url
 
     @property
-    def headers(self) -> Headers:
+    def headers(self) ->Headers:
         if not hasattr(self, "_headers"):
             self._headers = Headers(scope=self.scope)
         return self._headers
 
     @property
-    def query_params(self) -> QueryParams:
-        if not hasattr(self, "_query_params"):  # pragma: no branch
-            self._query_params = QueryParams(self.scope["query_string"])
+    def query_params(self) ->QueryParams:
+        if not hasattr(self, "_query_params"):
+            self._query_params = QueryParams(self.scope.get("query_string", b""))
         return self._query_params
 
     @property
-    def path_params(self) -> dict[str, typing.Any]:
+    def path_params(self) ->dict[str, typing.Any]:
         return self.scope.get("path_params", {})
 
     @property
-    def cookies(self) -> dict[str, str]:
+    def cookies(self) ->dict[str, str]:
         if not hasattr(self, "_cookies"):
             cookies: dict[str, str] = {}
             cookie_header = self.headers.get("cookie")
-
             if cookie_header:
                 cookies = cookie_parser(cookie_header)
             self._cookies = cookies
         return self._cookies
 
     @property
-    def client(self) -> Address | None:
-        # client is a 2 item tuple of (host, port), None if missing
-        host_port = self.scope.get("client")
-        if host_port is not None:
-            return Address(*host_port)
-        return None
+    def client(self) ->(Address | None):
+        client = self.scope.get("client")
+        if client is None:
+            return None
+        return Address(*client)
 
     @property
-    def session(self) -> dict[str, typing.Any]:
+    def session(self) ->dict[str, typing.Any]:
         assert "session" in self.scope, "SessionMiddleware must be installed to access request.session"
-        return self.scope["session"]  # type: ignore[no-any-return]
+        return typing.cast(dict[str, typing.Any], self.scope["session"])
 
     @property
-    def auth(self) -> typing.Any:
+    def auth(self) ->typing.Any:
         assert "auth" in self.scope, "AuthenticationMiddleware must be installed to access request.auth"
         return self.scope["auth"]
 
     @property
-    def user(self) -> typing.Any:
+    def user(self) ->typing.Any:
         assert "user" in self.scope, "AuthenticationMiddleware must be installed to access request.user"
         return self.scope["user"]
 
     @property
-    def state(self) -> State:
+    def state(self) ->State:
         if not hasattr(self, "_state"):
-            # Ensure 'state' has an empty dict if it's not already populated.
-            self.scope.setdefault("state", {})
-            # Create a state instance with a reference to the dict in which it should
-            # store info
-            self._state = State(self.scope["state"])
+            self._state = State()
         return self._state
 
-    def url_for(self, name: str, /, **path_params: typing.Any) -> URL:
-        url_path_provider: Router | Starlette | None = self.scope.get("router") or self.scope.get("app")
-        if url_path_provider is None:
-            raise RuntimeError("The `url_for` method can only be used inside a Starlette application or with a router.")
-        url_path = url_path_provider.url_path_for(name, **path_params)
+    def url_for(self, name: str, /, **path_params: typing.Any) ->URL:
+        router = self.scope["router"]
+        url_path = router.url_path_for(name, **path_params)
         return url_path.make_absolute_url(base_url=self.base_url)
 
 
