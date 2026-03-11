@@ -48,5 +48,7 @@ class AuthenticationMiddleware:
         await self.app(scope, receive, send)
 
     @staticmethod
+    @staticmethod
     def default_on_error(conn: HTTPConnection, exc: Exception) -> Response:
-        return PlainTextResponse(str(exc), status_code=400)
+        """TODO: Implement this function"""
+        return PlainTextResponse(str(exc), status_code=403)
