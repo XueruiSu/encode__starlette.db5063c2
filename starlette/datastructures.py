@@ -515,8 +515,15 @@ class Headers(typing.Mapping[str, str]):
     def raw(self) -> list[tuple[bytes, bytes]]:
         return list(self._list)
 
-    def keys(self) -> list[str]:  # type: ignore[override]
-        return [key.decode("latin-1") for key, value in self._list]
+    def keys(self) -> list[str]:
+        seen = set()
+        result = []
+        for key, value in self._list:
+            decoded_key = key.decode("latin-1")
+            if key not in seen:
+                seen.add(key)
+                result.append(decoded_key)
+        return result
 
     def values(self) -> list[str]:  # type: ignore[override]
         return [value.decode("latin-1") for key, value in self._list]
