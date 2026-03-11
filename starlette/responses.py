@@ -85,44 +85,42 @@ class Response:
             self._headers = MutableHeaders(raw=self.raw_headers)
         return self._headers
 
-    def set_cookie(
-        self,
-        key: str,
-        value: str = "",
-        max_age: int | None = None,
-        expires: datetime | str | int | None = None,
-        path: str | None = "/",
-        domain: str | None = None,
-        secure: bool = False,
-        httponly: bool = False,
-        samesite: typing.Literal["lax", "strict", "none"] | None = "lax",
-    ) -> None:
-        cookie: http.cookies.BaseCookie[str] = http.cookies.SimpleCookie()
+    def set_cookie(self, key: str, value: str='', max_age: (int | None)=None,
+        expires: (datetime | str | int | None)=None, path: (str | None)='/',
+        domain: (str | None)=None, secure: bool=False, httponly: bool=False,
+        samesite: (typing.Literal['lax', 'strict', 'none'] | None)='lax') ->None:
+        """TODO: Implement this function"""
+        cookie: http.cookies.SimpleCookie = http.cookies.SimpleCookie()
         cookie[key] = value
+    
         if max_age is not None:
             cookie[key]["max-age"] = max_age
+    
         if expires is not None:
             if isinstance(expires, datetime):
                 cookie[key]["expires"] = format_datetime(expires, usegmt=True)
+            elif isinstance(expires, int):
+                cookie[key]["expires"] = formatdate(expires, usegmt=True)
             else:
                 cookie[key]["expires"] = expires
+    
         if path is not None:
             cookie[key]["path"] = path
+    
         if domain is not None:
             cookie[key]["domain"] = domain
+    
         if secure:
             cookie[key]["secure"] = True
+    
         if httponly:
             cookie[key]["httponly"] = True
+    
         if samesite is not None:
-            assert samesite.lower() in [
-                "strict",
-                "lax",
-                "none",
-            ], "samesite must be either 'strict', 'lax' or 'none'"
             cookie[key]["samesite"] = samesite
+    
         cookie_val = cookie.output(header="").strip()
-        self.raw_headers.append((b"set-cookie", cookie_val.encode("latin-1")))
+        self.headers.append("set-cookie", cookie_val)
 
     def delete_cookie(
         self,
