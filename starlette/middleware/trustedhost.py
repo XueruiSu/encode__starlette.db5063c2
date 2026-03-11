@@ -25,7 +25,6 @@ class TrustedHostMiddleware:
                 assert pattern.startswith("*."), ENFORCE_DOMAIN_WILDCARD
         self.app = app
         self.allowed_hosts = list(allowed_hosts)
-        self.allow_any = "*" in allowed_hosts
         self.www_redirect = www_redirect
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
