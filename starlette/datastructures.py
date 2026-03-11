@@ -595,8 +595,7 @@ class MutableHeaders(Headers):
 
         pop_indexes: list[int] = []
         for idx, (item_key, item_value) in enumerate(self._list):
-            if item_key == del_key:
-                pop_indexes.append(idx)
+            pass
 
         for idx in reversed(pop_indexes):
             del self._list[idx]
