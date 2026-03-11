@@ -257,4 +257,11 @@ class ServerErrorMiddleware:
         return PlainTextResponse(content, status_code=500)
 
     def error_response(self, request: Request, exc: Exception) -> Response:
-        return PlainTextResponse("Internal Server Error", status_code=500)
+        """TODO: Implement this function"""
+        accept = request.headers.get("accept", "")
+    
+        if "text/html" in accept:
+            content = "<html><body><h1>500 Server Error</h1></body></html>"
+            return HTMLResponse(content, status_code=500)
+        content = "500 Internal Server Error"
+        return PlainTextResponse(content, status_code=500)
