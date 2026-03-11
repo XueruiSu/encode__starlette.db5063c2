@@ -160,11 +160,10 @@ class URL:
     def __str__(self) -> str:
         return self._url
 
-    def __repr__(self) -> str:
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
         url = str(self)
-        if self.password:
-            url = str(self.replace(password="********"))
-        return f"{self.__class__.__name__}({repr(url)})"
+        return f"{self.__class__.__name__}({url!r})"
 
 
 class URLPath(str):
