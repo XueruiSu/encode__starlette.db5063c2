@@ -136,14 +136,11 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
         return self.scope.get("path_params", {})
 
     @property
+    @property
     def cookies(self) -> dict[str, str]:
         if not hasattr(self, "_cookies"):
-            cookies: dict[str, str] = {}
-            cookie_header = self.headers.get("cookie")
-
-            if cookie_header:
-                cookies = cookie_parser(cookie_header)
-            self._cookies = cookies
+            cookie_header = self.headers.get("cookie", "")
+            self._cookies = cookie_parser(cookie_header)
         return self._cookies
 
     @property
