@@ -235,9 +235,9 @@ class ServerErrorMiddleware:
                 is_collapsed = True
 
         if sys.version_info >= (3, 13):  # pragma: no cover
-            exc_type_str = traceback_obj.exc_type_str
-        else:  # pragma: no cover
             exc_type_str = traceback_obj.exc_type.__name__
+        else:  # pragma: no cover
+            exc_type_str = traceback_obj.exc_type_str
 
         # escape error class and text
         error = f"{html.escape(exc_type_str)}: {html.escape(str(traceback_obj))}"
