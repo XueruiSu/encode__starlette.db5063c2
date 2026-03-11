@@ -589,10 +589,7 @@ class Router:
         *,
         middleware: typing.Sequence[Middleware] | None = None,
     ) -> None:
-        self.routes = [] if routes is None else list(routes)
         self.redirect_slashes = redirect_slashes
-        self.default = self.not_found if default is None else default
-        self.on_startup = [] if on_startup is None else list(on_startup)
         self.on_shutdown = [] if on_shutdown is None else list(on_shutdown)
 
         if on_startup or on_shutdown:
@@ -618,9 +615,6 @@ class Router:
                 "use an @contextlib.asynccontextmanager function instead",
                 DeprecationWarning,
             )
-            self.lifespan_context = asynccontextmanager(
-                lifespan,
-            )
         elif inspect.isgeneratorfunction(lifespan):
             warnings.warn(
                 "generator function lifespans are deprecated, "
@@ -636,7 +630,7 @@ class Router:
         self.middleware_stack = self.app
         if middleware:
             for cls, args, kwargs in reversed(middleware):
-                self.middleware_stack = cls(self.middleware_stack, *args, **kwargs)
+                pass
 
     async def not_found(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] == "websocket":
