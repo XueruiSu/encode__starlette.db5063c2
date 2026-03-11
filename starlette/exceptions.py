@@ -29,14 +29,18 @@ class HTTPException(Exception):
 
 
 class WebSocketException(Exception):
-    def __init__(self, code: int, reason: str | None = None) -> None:
-        self.code = code
-        self.reason = reason or ""
 
-    def __str__(self) -> str:
+    def __init__(self, code: int, reason: (str | None)=None) ->None:
+        """TODO: Implement this function"""
+        self.code = code
+        self.reason = reason
+
+    def __str__(self) ->str:
+        """TODO: Implement this function"""
         return f"{self.code}: {self.reason}"
 
-    def __repr__(self) -> str:
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
         class_name = self.__class__.__name__
         return f"{class_name}(code={self.code!r}, reason={self.reason!r})"
 
