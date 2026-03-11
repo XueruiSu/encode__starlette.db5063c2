@@ -101,42 +101,35 @@ class CORSMiddleware:
 
         return origin in self.allow_origins
 
-    def preflight_response(self, request_headers: Headers) -> Response:
-        requested_origin = request_headers["origin"]
-        requested_method = request_headers["access-control-request-method"]
-        requested_headers = request_headers.get("access-control-request-headers")
-
+    def preflight_response(self, request_headers: Headers) ->Response:
+        """TODO: Implement this function"""
+        origin = request_headers.get("origin")
+    
+        if not self.is_allowed_origin(origin):
+            return PlainTextResponse("Invalid CORS origin", status_code=400)
+    
+        # Check if requested headers are allowed (if not allowing all headers)
+        if not self.allow_all_headers:
+            requested_headers = request_headers.get("access-control-request-headers")
+            if requested_headers:
+                requested_headers_list = [h.strip().lower() for h in requested_headers.split(",")]
+                for header in requested_headers_list:
+                    if header not in self.allow_headers:
+                        return PlainTextResponse("Invalid CORS headers", status_code=400)
+    
+        # Create response with preflight headers
         headers = dict(self.preflight_headers)
-        failures = []
-
-        if self.is_allowed_origin(origin=requested_origin):
-            if self.preflight_explicit_allow_origin:
-                # The "else" case is already accounted for in self.preflight_headers
-                # and the value would be "*".
-                headers["Access-Control-Allow-Origin"] = requested_origin
-        else:
-            failures.append("origin")
-
-        if requested_method not in self.allow_methods:
-            failures.append("method")
-
-        # If we allow all headers, then we have to mirror back any requested
-        # headers in the response.
-        if self.allow_all_headers and requested_headers is not None:
-            headers["Access-Control-Allow-Headers"] = requested_headers
-        elif requested_headers is not None:
-            for header in [h.lower() for h in requested_headers.split(",")]:
-                if header.strip() not in self.allow_headers:
-                    failures.append("headers")
-                    break
-
-        # We don't strictly need to use 400 responses here, since its up to
-        # the browser to enforce the CORS policy, but its more informative
-        # if we do.
-        if failures:
-            failure_text = "Disallowed CORS " + ", ".join(failures)
-            return PlainTextResponse(failure_text, status_code=400, headers=headers)
-
+    
+        # If we need to explicitly set the origin (not wildcard or credentials are used)
+        if self.preflight_explicit_allow_origin:
+            headers["Access-Control-Allow-Origin"] = origin
+    
+        # If all headers are allowed, echo back the requested headers
+        if self.allow_all_headers:
+            requested_headers = request_headers.get("access-control-request-headers")
+            if requested_headers:
+                headers["Access-Control-Allow-Headers"] = requested_headers
+    
         return PlainTextResponse("OK", status_code=200, headers=headers)
 
     async def simple_response(self, scope: Scope, receive: Receive, send: Send, request_headers: Headers) -> None:
