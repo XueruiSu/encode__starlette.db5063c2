@@ -206,22 +206,17 @@ class BaseRoute:
 
 
 class Route(BaseRoute):
-    def __init__(
-        self,
-        path: str,
-        endpoint: typing.Callable[..., typing.Any],
-        *,
-        methods: list[str] | None = None,
-        name: str | None = None,
-        include_in_schema: bool = True,
-        middleware: typing.Sequence[Middleware] | None = None,
-    ) -> None:
+
+    def __init__(self, path: str, endpoint: typing.Callable[..., typing.Any
+        ], *, methods: (list[str] | None)=None, name: (str | None)=None,
+        include_in_schema: bool=True, middleware: (typing.Sequence[
+        Middleware] | None)=None) ->None:
         assert path.startswith("/"), "Routed paths must start with '/'"
         self.path = path
         self.endpoint = endpoint
         self.name = get_name(endpoint) if name is None else name
         self.include_in_schema = include_in_schema
-
+        
         endpoint_handler = endpoint
         while isinstance(endpoint_handler, functools.partial):
             endpoint_handler = endpoint_handler.func
@@ -233,22 +228,19 @@ class Route(BaseRoute):
         else:
             # Endpoint is a class. Treat it as ASGI.
             self.app = endpoint
-
+        
+        if methods is not None:
+            self.methods = [method.upper() for method in methods]
+        else:
+            self.methods = None
+        
         if middleware is not None:
             for cls, args, kwargs in reversed(middleware):
                 self.app = cls(self.app, *args, **kwargs)
-
-        if methods is None:
-            self.methods = None
-        else:
-            self.methods = {method.upper() for method in methods}
-            if "GET" in self.methods:
-                self.methods.add("HEAD")
-
+        
         self.path_regex, self.path_format, self.param_convertors = compile_path(path)
 
-    def matches(self, scope: Scope) -> tuple[Match, Scope]:
-        path_params: dict[str, typing.Any]
+    def matches(self, scope: Scope) ->tuple[Match, Scope]:
         if scope["type"] == "http":
             route_path = get_route_path(scope)
             match = self.path_regex.match(route_path)
@@ -265,41 +257,34 @@ class Route(BaseRoute):
                     return Match.FULL, child_scope
         return Match.NONE, {}
 
-    def url_path_for(self, name: str, /, **path_params: typing.Any) -> URLPath:
+    def url_path_for(self, name: str, /, **path_params: typing.Any) ->URLPath:
         seen_params = set(path_params.keys())
         expected_params = set(self.param_convertors.keys())
-
+        
         if name != self.name or seen_params != expected_params:
             raise NoMatchFound(name, path_params)
-
+        
         path, remaining_params = replace_params(self.path_format, self.param_convertors, path_params)
         assert not remaining_params
         return URLPath(path=path, protocol="http")
 
-    async def handle(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if self.methods and scope["method"] not in self.methods:
-            headers = {"Allow": ", ".join(self.methods)}
-            if "app" in scope:
+    async def handle(self, scope: Scope, receive: Receive, send: Send) ->None:
+        if self.methods and scope['method'] not in self.methods:
+            headers = {'Allow': ', '.join(self.methods)}
+            if 'app' in scope:
                 raise HTTPException(status_code=405, headers=headers)
             else:
-                response = PlainTextResponse("Method Not Allowed", status_code=405, headers=headers)
+                response = PlainTextResponse('Method Not Allowed',
+                    status_code=405, headers=headers)
             await response(scope, receive, send)
         else:
             await self.app(scope, receive, send)
 
-    def __eq__(self, other: typing.Any) -> bool:
-        return (
-            isinstance(other, Route)
-            and self.path == other.path
-            and self.endpoint == other.endpoint
-            and self.methods == other.methods
-        )
+    def __eq__(self, other: typing.Any) ->bool:
+        return isinstance(other, Route) and self.path == other.path and self.endpoint == other.endpoint
 
-    def __repr__(self) -> str:
-        class_name = self.__class__.__name__
-        methods = sorted(self.methods or [])
-        path, name = self.path, self.name
-        return f"{class_name}(path={path!r}, name={name!r}, methods={methods!r})"
+    def __repr__(self) ->str:
+        return f"{self.__class__.__name__}(path={self.path!r}, name={self.name!r})"
 
 
 class WebSocketRoute(BaseRoute):
