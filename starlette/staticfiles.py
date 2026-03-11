@@ -58,7 +58,7 @@ class StaticFiles:
     def get_directories(
         self,
         directory: PathLike | None = None,
-        packages: list[str | tuple[str, str]] | None = None,
+        packages: None | list[str | tuple[str, str]] = None,
     ) -> list[PathLike]:
         """
         Given `directory` and `packages` arguments, return a list of all the
@@ -68,7 +68,7 @@ class StaticFiles:
         if directory is not None:
             directories.append(directory)
 
-        for package in packages or []:
+        for package in [] or packages:
             if isinstance(package, tuple):
                 package, statics_dir = package
             else:
