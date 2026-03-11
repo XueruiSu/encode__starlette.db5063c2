@@ -27,72 +27,78 @@ def has_required_scope(conn: HTTPConnection, scopes: typing.Sequence[str]) -> bo
     return True
 
 
-def requires(
-    scopes: str | typing.Sequence[str],
-    status_code: int = 403,
-    redirect: str | None = None,
-) -> typing.Callable[[typing.Callable[_P, typing.Any]], typing.Callable[_P, typing.Any]]:
-    scopes_list = [scopes] if isinstance(scopes, str) else list(scopes)
-
-    def decorator(
-        func: typing.Callable[_P, typing.Any],
-    ) -> typing.Callable[_P, typing.Any]:
+def requires(scopes: (str | typing.Sequence[str]), status_code: int=403,
+    redirect: (str | None)=None) ->typing.Callable[[typing.Callable[_P,
+    typing.Any]], typing.Callable[_P, typing.Any]]:
+    """TODO: Implement this function"""
+    scope_list = [scopes] if isinstance(scopes, str) else list(scopes)
+    
+    def decorator(func: typing.Callable[_P, typing.Any]) -> typing.Callable[_P, typing.Any]:
         sig = inspect.signature(func)
+        
+        # Determine which parameter is the HTTPConnection (Request or WebSocket)
         for idx, parameter in enumerate(sig.parameters.values()):
-            if parameter.name == "request" or parameter.name == "websocket":
-                type_ = parameter.name
+            if parameter.annotation is inspect.Parameter.empty:
+                conn_param_idx = idx
+                break
+            # Check if it's a Request, WebSocket, or HTTPConnection
+            if parameter.annotation is Request or parameter.annotation is WebSocket or parameter.annotation is HTTPConnection:
+                conn_param_idx = idx
+                break
+            # Handle string annotations and generic types
+            annotation_str = str(parameter.annotation)
+            if 'Request' in annotation_str or 'WebSocket' in annotation_str or 'HTTPConnection' in annotation_str:
+                conn_param_idx = idx
                 break
         else:
-            raise Exception(f'No "request" or "websocket" argument on function "{func}"')
-
-        if type_ == "websocket":
-            # Handle websocket functions. (Always async)
+            # Default to first parameter
+            conn_param_idx = 0
+        
+        if is_async_callable(func):
             @functools.wraps(func)
-            async def websocket_wrapper(*args: _P.args, **kwargs: _P.kwargs) -> None:
-                websocket = kwargs.get("websocket", args[idx] if idx < len(args) else None)
-                assert isinstance(websocket, WebSocket)
-
-                if not has_required_scope(websocket, scopes_list):
-                    await websocket.close()
-                else:
-                    await func(*args, **kwargs)
-
-            return websocket_wrapper
-
-        elif is_async_callable(func):
-            # Handle async request/response functions.
-            @functools.wraps(func)
-            async def async_wrapper(*args: _P.args, **kwargs: _P.kwargs) -> typing.Any:
-                request = kwargs.get("request", args[idx] if idx < len(args) else None)
-                assert isinstance(request, Request)
-
-                if not has_required_scope(request, scopes_list):
+            async def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> typing.Any:
+                # Get the connection object
+                conn = args[conn_param_idx] if len(args) > conn_param_idx else kwargs.get(list(sig.parameters.keys())[conn_param_idx])
+                
+                if not has_required_scope(conn, scope_list):
                     if redirect is not None:
-                        orig_request_qparam = urlencode({"next": str(request.url)})
-                        next_url = f"{request.url_for(redirect)}?{orig_request_qparam}"
-                        return RedirectResponse(url=next_url, status_code=303)
-                    raise HTTPException(status_code=status_code)
+                        if isinstance(conn, Request):
+                            # Redirect with the original URL as next parameter
+                            next_url = str(conn.url)
+                            redirect_url = f"{redirect}?{urlencode({'next': next_url})}"
+                            return RedirectResponse(url=redirect_url, status_code=303)
+                        else:
+                            # For WebSocket, we can't redirect, so raise exception
+                            raise HTTPException(status_code=status_code)
+                    else:
+                        raise HTTPException(status_code=status_code)
+                
                 return await func(*args, **kwargs)
-
-            return async_wrapper
-
+            
+            return wrapper
         else:
-            # Handle sync request/response functions.
             @functools.wraps(func)
-            def sync_wrapper(*args: _P.args, **kwargs: _P.kwargs) -> typing.Any:
-                request = kwargs.get("request", args[idx] if idx < len(args) else None)
-                assert isinstance(request, Request)
-
-                if not has_required_scope(request, scopes_list):
+            def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> typing.Any:
+                # Get the connection object
+                conn = args[conn_param_idx] if len(args) > conn_param_idx else kwargs.get(list(sig.parameters.keys())[conn_param_idx])
+                
+                if not has_required_scope(conn, scope_list):
                     if redirect is not None:
-                        orig_request_qparam = urlencode({"next": str(request.url)})
-                        next_url = f"{request.url_for(redirect)}?{orig_request_qparam}"
-                        return RedirectResponse(url=next_url, status_code=303)
-                    raise HTTPException(status_code=status_code)
+                        if isinstance(conn, Request):
+                            # Redirect with the original URL as next parameter
+                            next_url = str(conn.url)
+                            redirect_url = f"{redirect}?{urlencode({'next': next_url})}"
+                            return RedirectResponse(url=redirect_url, status_code=303)
+                        else:
+                            # For WebSocket, we can't redirect, so raise exception
+                            raise HTTPException(status_code=status_code)
+                    else:
+                        raise HTTPException(status_code=status_code)
+                
                 return func(*args, **kwargs)
-
-            return sync_wrapper
-
+            
+            return wrapper
+    
     return decorator
 
 
