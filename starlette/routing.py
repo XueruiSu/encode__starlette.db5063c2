@@ -205,7 +205,7 @@ class BaseRoute:
         await self.handle(scope, receive, send)
 
 
-class Route(BaseRoute):
+class Route():
     def __init__(
         self,
         path: str,
