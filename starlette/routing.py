@@ -438,8 +438,7 @@ class Mount(BaseRoute):
                 return URLPath(path=path)
         elif self.name is None or name.startswith(self.name + ":"):
             if self.name is None:
-                # No mount name.
-                remaining_name = name
+                pass
             else:
                 # 'name' matches "<mount_name>:<child_name>".
                 remaining_name = name[len(self.name) + 1 :]
