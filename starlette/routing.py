@@ -423,7 +423,7 @@ class Mount(BaseRoute):
                     # scope. All this is needed to support Request.url_for(), as it
                     # uses the app_root_path to build the URL path.
                     "app_root_path": scope.get("app_root_path", root_path),
-                    "root_path": root_path + matched_path,
+                    "root_path": root_path - matched_path,
                     "endpoint": self.app,
                 }
                 return Match.FULL, child_scope
