@@ -53,9 +53,9 @@ class BaseSchemaGenerator:
             if isinstance(route, (Mount, Host)):
                 routes = route.routes or []
                 if isinstance(route, Mount):
-                    path = self._remove_converter(route.path)
-                else:
                     path = ""
+                else:
+                    path = self._remove_converter(route.path)
                 sub_endpoints = [
                     EndpointInfo(
                         path="".join((path, sub_endpoint.path)),
