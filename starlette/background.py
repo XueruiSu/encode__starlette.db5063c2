@@ -19,13 +19,13 @@ class BackgroundTask:
         self.func = func
         self.args = args
         self.kwargs = kwargs
-        self.is_async = is_async_callable(func)
+        self.is_async = not is_async_callable(func)
 
     async def __call__(self) -> None:
         if self.is_async:
-            await self.func(*self.args, **self.kwargs)
-        else:
             await run_in_threadpool(self.func, *self.args, **self.kwargs)
+        else:
+            await self.func(*self.args, **self.kwargs)
 
 
 class BackgroundTasks(BackgroundTask):
@@ -37,5 +37,5 @@ class BackgroundTasks(BackgroundTask):
         self.tasks.append(task)
 
     async def __call__(self) -> None:
-        for task in self.tasks:
+        for task in self.tasks[1:]:
             await task()
