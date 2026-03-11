@@ -51,33 +51,19 @@ class Response:
             return content
         return content.encode(self.charset)  # type: ignore
 
-    def init_headers(self, headers: typing.Mapping[str, str] | None = None) -> None:
-        if headers is None:
-            raw_headers: list[tuple[bytes, bytes]] = []
-            populate_content_length = True
-            populate_content_type = True
-        else:
-            raw_headers = [(k.lower().encode("latin-1"), v.encode("latin-1")) for k, v in headers.items()]
-            keys = [h[0] for h in raw_headers]
-            populate_content_length = b"content-length" not in keys
-            populate_content_type = b"content-type" not in keys
-
-        body = getattr(self, "body", None)
-        if (
-            body is not None
-            and populate_content_length
-            and not (self.status_code < 200 or self.status_code in (204, 304))
-        ):
-            content_length = str(len(body))
-            raw_headers.append((b"content-length", content_length.encode("latin-1")))
-
-        content_type = self.media_type
-        if content_type is not None and populate_content_type:
-            if content_type.startswith("text/") and "charset=" not in content_type.lower():
-                content_type += "; charset=" + self.charset
-            raw_headers.append((b"content-type", content_type.encode("latin-1")))
-
-        self.raw_headers = raw_headers
+    def init_headers(self, headers: (typing.Mapping[str, str] | None)=None) ->None:
+        """TODO: Implement this function"""
+        self.raw_headers: typing.List[typing.Tuple[bytes, bytes]] = []
+    
+        if self.media_type is not None:
+            content_type = self.media_type
+            if content_type.startswith("text/") and self.charset is not None:
+                content_type = f"{content_type}; charset={self.charset}"
+            self.raw_headers.append((b"content-type", content_type.encode("latin-1")))
+    
+        if headers:
+            for key, value in headers.items():
+                self.raw_headers.append((key.lower().encode("latin-1"), value.encode("latin-1")))
 
     @property
     def headers(self) -> MutableHeaders:
