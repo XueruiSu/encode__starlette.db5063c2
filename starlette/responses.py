@@ -442,56 +442,71 @@ class FileResponse(Response):
         return http_if_range == self.headers["last-modified"] or http_if_range == self.headers["etag"]
 
     @staticmethod
+    @staticmethod
     def _parse_range_header(http_range: str, file_size: int) -> list[tuple[int, int]]:
-        ranges: list[tuple[int, int]] = []
-        try:
-            units, range_ = http_range.split("=", 1)
-        except ValueError:
+        """Parse HTTP Range header and return list of (start, end) tuples where end is exclusive."""
+        # Check if header starts with "bytes="
+        if not http_range.startswith("bytes="):
             raise MalformedRangeHeader()
-
-        units = units.strip().lower()
-
-        if units != "bytes":
-            raise MalformedRangeHeader("Only support bytes range")
-
-        ranges = [
-            (
-                int(_[0]) if _[0] else file_size - int(_[1]),
-                int(_[1]) + 1 if _[0] and _[1] and int(_[1]) < file_size else file_size,
-            )
-            for _ in _RANGE_PATTERN.findall(range_)
-            if _ != ("", "")
-        ]
-
-        if len(ranges) == 0:
-            raise MalformedRangeHeader("Range header: range must be requested")
-
-        if any(not (0 <= start < file_size) for start, _ in ranges):
-            raise RangeNotSatisfiable(file_size)
-
-        if any(start > end for start, end in ranges):
-            raise MalformedRangeHeader("Range header: start must be less than end")
-
-        if len(ranges) == 1:
-            return ranges
-
-        # Merge ranges
-        result: list[tuple[int, int]] = []
-        for start, end in ranges:
-            for p in range(len(result)):
-                p_start, p_end = result[p]
-                if start > p_end:
-                    continue
-                elif end < p_start:
-                    result.insert(p, (start, end))  # THIS IS NOT REACHED!
-                    break
-                else:
-                    result[p] = (min(start, p_start), max(end, p_end))
-                    break
+    
+        # Extract the range specification
+        range_spec = http_range[6:]  # Remove "bytes=" prefix
+    
+        # Split by comma for multiple ranges
+        range_parts = range_spec.split(",")
+    
+        ranges = []
+        for part in range_parts:
+            part = part.strip()
+            match = _RANGE_PATTERN.fullmatch(part)
+        
+            if not match:
+                raise MalformedRangeHeader()
+        
+            start_str, end_str = match.groups()
+        
+            # Handle suffix-byte-range (e.g., "-500" means last 500 bytes)
+            if not start_str and not end_str:
+                raise MalformedRangeHeader()
+        
+            if not start_str:
+                # Suffix range: bytes=-500
+                suffix_length = int(end_str)
+                if suffix_length == 0:
+                    raise RangeNotSatisfiable(file_size)
+                start = max(0, file_size - suffix_length)
+                end = file_size
+            elif not end_str:
+                # Open-ended range: bytes=500-
+                start = int(start_str)
+                end = file_size
             else:
-                result.append((start, end))
-
-        return result
+                # Complete range: bytes=0-499
+                start = int(start_str)
+                # HTTP uses inclusive end, but we use exclusive end internally
+                end = int(end_str) + 1
+        
+            # Validate range
+            if start >= file_size:
+                raise RangeNotSatisfiable(file_size)
+        
+            if start < 0:
+                raise MalformedRangeHeader()
+        
+            # end can be beyond file_size, should be clamped
+            if end > file_size:
+                end = file_size
+        
+            # start must be less than end
+            if start >= end:
+                raise RangeNotSatisfiable(file_size)
+        
+            ranges.append((start, end))
+    
+        if not ranges:
+            raise MalformedRangeHeader()
+    
+        return ranges
 
     def generate_multipart(
         self,
