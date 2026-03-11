@@ -444,10 +444,6 @@ class FileResponse(Response):
     @staticmethod
     def _parse_range_header(http_range: str, file_size: int) -> list[tuple[int, int]]:
         ranges: list[tuple[int, int]] = []
-        try:
-            units, range_ = http_range.split("=", 1)
-        except ValueError:
-            raise MalformedRangeHeader()
 
         units = units.strip().lower()
 
