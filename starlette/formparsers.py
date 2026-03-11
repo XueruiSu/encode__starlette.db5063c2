@@ -190,30 +190,49 @@ class MultiPartParser:
         self._current_partial_header_name = b""
         self._current_partial_header_value = b""
 
-    def on_headers_finished(self) -> None:
-        disposition, options = parse_options_header(self._current_part.content_disposition)
-        try:
-            self._current_part.field_name = _user_safe_decode(options[b"name"], self._charset)
-        except KeyError:
-            raise MultiPartException('The Content-Disposition header field "name" must be provided.')
-        if b"filename" in options:
+    def on_headers_finished(self) ->None:
+        """TODO: Implement this function"""
+        disposition = self._current_part.content_disposition
+        if disposition is None:
+            return
+    
+        # Parse content-disposition header
+        _, options = parse_options_header(disposition)
+    
+        # Extract field name
+        field_name = options.get(b"name", b"")
+        if isinstance(field_name, bytes):
+            field_name = field_name.decode("latin-1")
+        self._current_part.field_name = field_name
+    
+        # Check if this is a file upload (has filename parameter)
+        filename = options.get(b"filename")
+        if filename is not None:
+            # This is a file upload
+            if self._current_files >= self.max_files:
+                raise MultiPartException(f"Too many files. Maximum is {self.max_files}.")
             self._current_files += 1
-            if self._current_files > self.max_files:
-                raise MultiPartException(f"Too many files. Maximum number of files is {self.max_files}.")
-            filename = _user_safe_decode(options[b"filename"], self._charset)
-            tempfile = SpooledTemporaryFile(max_size=self.max_file_size)
-            self._files_to_close_on_error.append(tempfile)
+        
+            if isinstance(filename, bytes):
+                filename = filename.decode("latin-1")
+        
+            # Create a SpooledTemporaryFile for the upload
+            spool_file: SpooledTemporaryFile[bytes] = SpooledTemporaryFile(
+                max_size=self.max_file_size, mode="wb+"
+            )
+            self._files_to_close_on_error.append(spool_file)
+        
+            # Create UploadFile
             self._current_part.file = UploadFile(
-                file=tempfile,  # type: ignore[arg-type]
-                size=0,
                 filename=filename,
+                file=spool_file,
                 headers=Headers(raw=self._current_part.item_headers),
             )
         else:
+            # This is a regular form field
+            if self._current_fields >= self.max_fields:
+                raise MultiPartException(f"Too many fields. Maximum is {self.max_fields}.")
             self._current_fields += 1
-            if self._current_fields > self.max_fields:
-                raise MultiPartException(f"Too many fields. Maximum number of fields is {self.max_fields}.")
-            self._current_part.file = None
 
     def on_end(self) -> None:
         pass
