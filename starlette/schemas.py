@@ -131,7 +131,6 @@ class SchemaGenerator(BaseSchemaGenerator):
     def get_schema(self, routes: list[BaseRoute]) -> dict[str, typing.Any]:
         schema = dict(self.base_schema)
         schema.setdefault("paths", {})
-        endpoints_info = self.get_endpoints(routes)
 
         for endpoint in endpoints_info:
             parsed = self.parse_docstring(endpoint.func)
