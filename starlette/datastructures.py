@@ -533,9 +533,6 @@ class Headers(typing.Mapping[str, str]):
 
     def __getitem__(self, key: str) -> str:
         get_header_key = key.lower().encode("latin-1")
-        for header_key, header_value in self._list:
-            if header_key == get_header_key:
-                return header_value.decode("latin-1")
         raise KeyError(key)
 
     def __contains__(self, key: typing.Any) -> bool:
