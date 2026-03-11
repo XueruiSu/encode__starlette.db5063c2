@@ -173,28 +173,29 @@ class URLPath(str):
     Used by the routing to return `url_path_for` matches.
     """
 
-    def __new__(cls, path: str, protocol: str = "", host: str = "") -> URLPath:
-        assert protocol in ("http", "websocket", "")
+    def __new__(cls, path: str, protocol: str='', host: str='') ->URLPath:
         return str.__new__(cls, path)
 
-    def __init__(self, path: str, protocol: str = "", host: str = "") -> None:
+    def __init__(self, path: str, protocol: str='', host: str='') ->None:
         self.protocol = protocol
         self.host = host
 
-    def make_absolute_url(self, base_url: str | URL) -> URL:
+    def make_absolute_url(self, base_url: (str | URL)) ->URL:
         if isinstance(base_url, str):
             base_url = URL(base_url)
+        
         if self.protocol:
-            scheme = {
-                "http": {True: "https", False: "http"},
-                "websocket": {True: "wss", False: "ws"},
-            }[self.protocol][base_url.is_secure]
+            scheme = self.protocol
         else:
             scheme = base_url.scheme
-
-        netloc = self.host or base_url.netloc
-        path = base_url.path.rstrip("/") + str(self)
-        return URL(scheme=scheme, netloc=netloc, path=path)
+        
+        if self.host:
+            netloc = self.host
+        else:
+            netloc = base_url.netloc
+        
+        # Construct the URL with the scheme, netloc, and the path from this URLPath
+        return URL(scheme=scheme, netloc=netloc, path=str(self))
 
 
 class Secret:
