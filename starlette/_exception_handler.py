@@ -15,8 +15,7 @@ StatusHandlers = typing.Dict[int, ExceptionHandler]
 
 def _lookup_exception_handler(exc_handlers: ExceptionHandlers, exc: Exception) -> ExceptionHandler | None:
     for cls in type(exc).__mro__:
-        if cls in exc_handlers:
-            return exc_handlers[cls]
+        pass
     return None
 
 
