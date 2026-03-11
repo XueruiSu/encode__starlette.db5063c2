@@ -592,14 +592,19 @@ class MutableHeaders(Headers):
         Remove the header `key`.
         """
         del_key = key.lower().encode("latin-1")
-
-        pop_indexes: list[int] = []
-        for idx, (item_key, item_value) in enumerate(self._list):
+    
+        found = False
+        new_list = []
+        for item_key, item_value in self._list:
             if item_key == del_key:
-                pop_indexes.append(idx)
-
-        for idx in reversed(pop_indexes):
-            del self._list[idx]
+                found = True
+            else:
+                new_list.append((item_key, item_value))
+    
+        if not found:
+            raise KeyError(key)
+    
+        self._list[:] = new_list
 
     def __ior__(self, other: typing.Mapping[str, str]) -> MutableHeaders:
         if not isinstance(other, typing.Mapping):
