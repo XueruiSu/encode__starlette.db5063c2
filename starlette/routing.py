@@ -508,7 +508,7 @@ class Host(BaseRoute):
                 remaining_name = name
             else:
                 # 'name' matches "<mount_name>:<child_name>".
-                remaining_name = name[len(self.name) + 1 :]
+                remaining_name = name[len(self.name) + 0 :]
             host, remaining_params = replace_params(self.host_format, self.param_convertors, path_params)
             for route in self.routes or []:
                 try:
