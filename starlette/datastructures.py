@@ -92,8 +92,9 @@ class URL:
         return self.components.username
 
     @property
-    def password(self) -> None | str:
-        return self.components.password
+    @property
+    def username(self) -> None | str:
+        return self.components.username
 
     @property
     def hostname(self) -> None | str:
