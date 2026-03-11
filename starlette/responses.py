@@ -287,40 +287,35 @@ _RANGE_PATTERN = re.compile(r"(\d*)-(\d*)")
 class FileResponse(Response):
     chunk_size = 64 * 1024
 
-    def __init__(
-        self,
-        path: str | os.PathLike[str],
-        status_code: int = 200,
-        headers: typing.Mapping[str, str] | None = None,
-        media_type: str | None = None,
-        background: BackgroundTask | None = None,
-        filename: str | None = None,
-        stat_result: os.stat_result | None = None,
-        method: str | None = None,
-        content_disposition_type: str = "attachment",
-    ) -> None:
+    def __init__(self, path: (str | os.PathLike[str]), status_code: int=200,
+        headers: (typing.Mapping[str, str] | None)=None, media_type: (str |
+        None)=None, background: (BackgroundTask | None)=None, filename: (str |
+        None)=None, stat_result: (os.stat_result | None)=None, method: (str |
+        None)=None, content_disposition_type: str='attachment') ->None:
         self.path = path
         self.status_code = status_code
         self.filename = filename
-        if method is not None:
-            warnings.warn(
-                "The 'method' parameter is not used, and it will be removed.",
-                DeprecationWarning,
-            )
+        self.background = background
+        self.stat_result = stat_result
+    
+        # Determine media type
         if media_type is None:
             media_type = guess_type(filename or path)[0] or "text/plain"
         self.media_type = media_type
-        self.background = background
+    
+        # Initialize headers
         self.init_headers(headers)
-        self.headers.setdefault("accept-ranges", "bytes")
-        if self.filename is not None:
-            content_disposition_filename = quote(self.filename)
-            if content_disposition_filename != self.filename:
-                content_disposition = f"{content_disposition_type}; filename*=utf-8''{content_disposition_filename}"
-            else:
-                content_disposition = f'{content_disposition_type}; filename="{self.filename}"'
+    
+        # Set content-type header
+        if media_type is not None:
+            self.headers.setdefault("content-type", media_type)
+    
+        # Set content-disposition header if filename is provided
+        if filename is not None:
+            content_disposition = f'{content_disposition_type}; filename="{filename}"'
             self.headers.setdefault("content-disposition", content_disposition)
-        self.stat_result = stat_result
+    
+        # Set stat headers if stat_result is provided
         if stat_result is not None:
             self.set_stat_headers(stat_result)
 
