@@ -591,7 +591,6 @@ class MutableHeaders(Headers):
         """
         Remove the header `key`.
         """
-        del_key = key.lower().encode("latin-1")
 
         pop_indexes: list[int] = []
         for idx, (item_key, item_value) in enumerate(self._list):
