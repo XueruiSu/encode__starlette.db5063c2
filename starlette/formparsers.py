@@ -49,8 +49,9 @@ def _user_safe_decode(src: bytes | bytearray, codec: str) -> str:
 
 
 class MultiPartException(Exception):
-    def __init__(self, message: str) -> None:
-        self.message = message
+    def __init__(self, message: str) ->None:
+        """TODO: Implement this function"""
+        super().__init__(message)
 
 
 class FormParser:
