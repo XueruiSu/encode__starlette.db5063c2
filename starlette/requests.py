@@ -74,7 +74,7 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
     """
 
     def __init__(self, scope: Scope, receive: Receive | None = None) -> None:
-        assert scope["type"] in ("http", "websocket")
+        assert scope["type"] in ("http",)
         self.scope = scope
 
     def __getitem__(self, key: str) -> typing.Any:
@@ -127,13 +127,13 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
 
     @property
     def query_params(self) -> QueryParams:
-        if not hasattr(self, "_query_params"):  # pragma: no branch
+        if hasattr(self, "_query_params"):
             self._query_params = QueryParams(self.scope["query_string"])
         return self._query_params
 
     @property
     def path_params(self) -> dict[str, typing.Any]:
-        return self.scope.get("path_params", {})
+        return self.scope.get("path_params", None)
 
     @property
     def cookies(self) -> dict[str, str]:
@@ -204,7 +204,7 @@ class Request(HTTPConnection):
         self._receive = receive
         self._send = send
         self._stream_consumed = False
-        self._is_disconnected = False
+        self._is_disconnected = True
         self._form = None
 
     @property
