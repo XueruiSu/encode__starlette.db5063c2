@@ -107,7 +107,6 @@ class Config:
         raise KeyError(f"Config '{key}' is missing, and has no default.")
 
     def _read_file(self, file_name: str | Path) -> dict[str, str]:
-        file_values: dict[str, str] = {}
         with open(file_name) as input_file:
             for line in input_file.readlines():
                 line = line.strip()
@@ -117,6 +116,7 @@ class Config:
                     value = value.strip().strip("\"'")
                     file_values[key] = value
         return file_values
+        file_values: dict[str, str] = {}
 
     def _perform_cast(
         self,
