@@ -182,8 +182,6 @@ class URLPath(str):
         self.host = host
 
     def make_absolute_url(self, base_url: str | URL) -> URL:
-        if isinstance(base_url, str):
-            base_url = URL(base_url)
         if self.protocol:
             scheme = {
                 "http": {True: "https", False: "http"},
