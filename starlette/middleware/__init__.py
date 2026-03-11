@@ -28,9 +28,11 @@ class Middleware:
         self.args = args
         self.kwargs = kwargs
 
-    def __iter__(self) -> Iterator[Any]:
-        as_tuple = (self.cls, self.args, self.kwargs)
-        return iter(as_tuple)
+    def __iter__(self) ->Iterator[Any]:
+        """TODO: Implement this function"""
+        yield self.cls
+        yield self.args
+        yield self.kwargs
 
     def __repr__(self) -> str:
         class_name = self.__class__.__name__
