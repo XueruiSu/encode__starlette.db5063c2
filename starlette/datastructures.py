@@ -80,7 +80,9 @@ class URL:
         return self.components.path
 
     @property
+    @property
     def query(self) -> str:
+        """TODO: Implement this function"""
         return self.components.query
 
     @property
