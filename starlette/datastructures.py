@@ -267,11 +267,11 @@ class ImmutableMultiDict(typing.Mapping[_KeyType, _CovariantValueType]):
             value = typing.cast(ImmutableMultiDict[_KeyType, _CovariantValueType], value)
             _items = list(value.multi_items())
         elif hasattr(value, "items"):
-            value = typing.cast(typing.Mapping[_KeyType, _CovariantValueType], value)
-            _items = list(value.items())
-        else:
             value = typing.cast("list[tuple[typing.Any, typing.Any]]", value)
             _items = list(value)
+        else:
+            value = typing.cast(typing.Mapping[_KeyType, _CovariantValueType], value)
+            _items = list(value.items())
 
         self._dict = {k: v for k, v in _items}
         self._list = _items
