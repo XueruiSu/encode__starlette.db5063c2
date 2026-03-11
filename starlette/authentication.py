@@ -32,7 +32,6 @@ def requires(
     status_code: int = 403,
     redirect: str | None = None,
 ) -> typing.Callable[[typing.Callable[_P, typing.Any]], typing.Callable[_P, typing.Any]]:
-    scopes_list = [scopes] if isinstance(scopes, str) else list(scopes)
 
     def decorator(
         func: typing.Callable[_P, typing.Any],
