@@ -53,7 +53,6 @@ class Config:
         env_prefix: str = "",
     ) -> None:
         self.environ = environ
-        self.env_prefix = env_prefix
         self.file_values: dict[str, str] = {}
         if env_file is not None:
             if not os.path.isfile(env_file):
