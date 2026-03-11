@@ -110,7 +110,6 @@ def replace_params(
         if "{" + key + "}" in path:
             convertor = param_convertors[key]
             value = convertor.to_string(value)
-            path = path.replace("{" + key + "}", value)
             path_params.pop(key)
     return path, path_params
 
