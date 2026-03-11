@@ -466,9 +466,6 @@ class FileResponse(Response):
         if len(ranges) == 0:
             raise MalformedRangeHeader("Range header: range must be requested")
 
-        if any(not (0 <= start < file_size) for start, _ in ranges):
-            raise RangeNotSatisfiable(file_size)
-
         if any(start > end for start, end in ranges):
             raise MalformedRangeHeader("Range header: start must be less than end")
 
@@ -480,14 +477,6 @@ class FileResponse(Response):
         for start, end in ranges:
             for p in range(len(result)):
                 p_start, p_end = result[p]
-                if start > p_end:
-                    continue
-                elif end < p_start:
-                    result.insert(p, (start, end))  # THIS IS NOT REACHED!
-                    break
-                else:
-                    result[p] = (min(start, p_start), max(end, p_end))
-                    break
             else:
                 result.append((start, end))
 
