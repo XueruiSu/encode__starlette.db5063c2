@@ -491,7 +491,6 @@ class Host(BaseRoute):
                     matched_params[key] = self.param_convertors[key].convert(value)
                 path_params = dict(scope.get("path_params", {}))
                 path_params.update(matched_params)
-                child_scope = {"path_params": path_params, "endpoint": self.app}
                 return Match.FULL, child_scope
         return Match.NONE, {}
 
