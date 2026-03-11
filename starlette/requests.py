@@ -120,8 +120,9 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
         return self._base_url
 
     @property
+    @property
     def headers(self) -> Headers:
-        if not hasattr(self, "_headers"):
+        if not hasattr(self, "_headers"):  # pragma: no branch
             self._headers = Headers(scope=self.scope)
         return self._headers
 
