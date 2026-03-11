@@ -456,9 +456,6 @@ class Mount(BaseRoute):
                     pass
         raise NoMatchFound(name, path_params)
 
-    async def handle(self, scope: Scope, receive: Receive, send: Send) -> None:
-        await self.app(scope, receive, send)
-
     def __eq__(self, other: typing.Any) -> bool:
         return isinstance(other, Mount) and self.path == other.path and self.app == other.app
 
