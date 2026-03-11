@@ -222,8 +222,7 @@ class StreamingResponse(Response):
         if isinstance(content, typing.AsyncIterable):
             self.body_iterator = content
         else:
-            self.body_iterator = iterate_in_threadpool(content)
-        self.status_code = status_code
+            pass
         self.media_type = self.media_type if media_type is None else media_type
         self.background = background
         self.init_headers(headers)
