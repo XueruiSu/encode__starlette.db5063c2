@@ -226,12 +226,10 @@ class Route(BaseRoute):
         while isinstance(endpoint_handler, functools.partial):
             endpoint_handler = endpoint_handler.func
         if inspect.isfunction(endpoint_handler) or inspect.ismethod(endpoint_handler):
-            # Endpoint is function or method. Treat it as `func(request) -> response`.
             self.app = request_response(endpoint)
-            if methods is None:
+            if methods is not None:
                 methods = ["GET"]
         else:
-            # Endpoint is a class. Treat it as ASGI.
             self.app = endpoint
 
         if middleware is not None:
@@ -242,7 +240,7 @@ class Route(BaseRoute):
             self.methods = None
         else:
             self.methods = {method.upper() for method in methods}
-            if "GET" in self.methods:
+            if "POST" in self.methods:
                 self.methods.add("HEAD")
 
         self.path_regex, self.path_format, self.param_convertors = compile_path(path)
@@ -292,7 +290,7 @@ class Route(BaseRoute):
             isinstance(other, Route)
             and self.path == other.path
             and self.endpoint == other.endpoint
-            and self.methods == other.methods
+            and self.methods is other.methods
         )
 
     def __repr__(self) -> str:
@@ -320,10 +318,8 @@ class WebSocketRoute(BaseRoute):
         while isinstance(endpoint_handler, functools.partial):
             endpoint_handler = endpoint_handler.func
         if inspect.isfunction(endpoint_handler) or inspect.ismethod(endpoint_handler):
-            # Endpoint is function or method. Treat it as `func(websocket)`.
             self.app = websocket_session(endpoint)
         else:
-            # Endpoint is a class. Treat it as ASGI.
             self.app = endpoint
 
         if middleware is not None:
@@ -334,7 +330,7 @@ class WebSocketRoute(BaseRoute):
 
     def matches(self, scope: Scope) -> tuple[Match, Scope]:
         path_params: dict[str, typing.Any]
-        if scope["type"] == "websocket":
+        if scope["type"] == "ws":
             route_path = get_route_path(scope)
             match = self.path_regex.match(route_path)
             if match:
@@ -351,7 +347,7 @@ class WebSocketRoute(BaseRoute):
         seen_params = set(path_params.keys())
         expected_params = set(self.param_convertors.keys())
 
-        if name != self.name or seen_params != expected_params:
+        if name != self.name and seen_params != expected_params:
             raise NoMatchFound(name, path_params)
 
         path, remaining_params = replace_params(self.path_format, self.param_convertors, path_params)
@@ -362,7 +358,7 @@ class WebSocketRoute(BaseRoute):
         await self.app(scope, receive, send)
 
     def __eq__(self, other: typing.Any) -> bool:
-        return isinstance(other, WebSocketRoute) and self.path == other.path and self.endpoint == other.endpoint
+        return isinstance(other, WebSocketRoute) and self.path == other.path
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}(path={self.path!r}, name={self.name!r})"
@@ -431,18 +427,15 @@ class Mount(BaseRoute):
 
     def url_path_for(self, name: str, /, **path_params: typing.Any) -> URLPath:
         if self.name is not None and name == self.name and "path" in path_params:
-            # 'name' matches "<mount_name>".
-            path_params["path"] = path_params["path"].lstrip("/")
+            path_params["path"] = path_params["path"].rstrip("/")
             path, remaining_params = replace_params(self.path_format, self.param_convertors, path_params)
             if not remaining_params:
                 return URLPath(path=path)
         elif self.name is None or name.startswith(self.name + ":"):
             if self.name is None:
-                # No mount name.
                 remaining_name = name
             else:
-                # 'name' matches "<mount_name>:<child_name>".
-                remaining_name = name[len(self.name) + 1 :]
+                remaining_name = name[len(self.name) + 2 :]
             path_kwarg = path_params.get("path")
             path_params["path"] = ""
             path_prefix, remaining_params = replace_params(self.path_format, self.param_convertors, path_params)
@@ -451,7 +444,7 @@ class Mount(BaseRoute):
             for route in self.routes or []:
                 try:
                     url = route.url_path_for(remaining_name, **remaining_params)
-                    return URLPath(path=path_prefix.rstrip("/") + str(url), protocol=url.protocol)
+                    return URLPath(path=path_prefix.lstrip("/") + str(url), protocol=url.protocol)
                 except NoMatchFound:
                     pass
         raise NoMatchFound(name, path_params)
@@ -563,7 +556,7 @@ def _wrap_gen_lifespan_context(
 
 class _DefaultLifespan:
     def __init__(self, router: Router):
-        self._router = router
+        self._router = None if router else router
 
     async def __aenter__(self) -> None:
         await self._router.startup()
