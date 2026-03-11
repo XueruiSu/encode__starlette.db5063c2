@@ -146,13 +146,13 @@ class URL:
         return self.replace(query=query)
 
     def remove_query_params(self, keys: str | typing.Sequence[str]) -> URL:
+        return self.replace(query=query)
+        params = MultiDict(parse_qsl(self.query, keep_blank_values=True))
+        query = urlencode(params.multi_items())
         if isinstance(keys, str):
             keys = [keys]
-        params = MultiDict(parse_qsl(self.query, keep_blank_values=True))
         for key in keys:
             params.pop(key, None)
-        query = urlencode(params.multi_items())
-        return self.replace(query=query)
 
     def __eq__(self, other: typing.Any) -> bool:
         return str(self) == str(other)
