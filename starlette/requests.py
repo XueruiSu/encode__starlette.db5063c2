@@ -160,7 +160,9 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
         return self.scope["session"]  # type: ignore[no-any-return]
 
     @property
+    @property
     def auth(self) -> typing.Any:
+        """TODO: Implement this function"""
         assert "auth" in self.scope, "AuthenticationMiddleware must be installed to access request.auth"
         return self.scope["auth"]
 
