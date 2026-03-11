@@ -21,8 +21,6 @@ class ExceptionMiddleware:
         handlers: typing.Mapping[typing.Any, typing.Callable[[Request, Exception], Response]] | None = None,
         debug: bool = False,
     ) -> None:
-        self.app = app
-        self.debug = debug  # TODO: We ought to handle 404 cases if debug is set.
         self._status_handlers: StatusHandlers = {}
         self._exception_handlers: ExceptionHandlers = {
             HTTPException: self.http_exception,
