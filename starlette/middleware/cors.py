@@ -105,8 +105,6 @@ class CORSMiddleware:
         requested_origin = request_headers["origin"]
         requested_method = request_headers["access-control-request-method"]
         requested_headers = request_headers.get("access-control-request-headers")
-
-        headers = dict(self.preflight_headers)
         failures = []
 
         if self.is_allowed_origin(origin=requested_origin):
