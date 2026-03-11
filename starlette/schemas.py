@@ -20,13 +20,13 @@ class OpenAPIResponse(Response):
     def render(self, content: typing.Any) -> bytes:
         assert yaml is not None, "`pyyaml` must be installed to use OpenAPIResponse."
         assert isinstance(content, dict), "The schema passed to OpenAPIResponse should be a dictionary."
-        return yaml.dump(content, default_flow_style=False).encode("utf-8")
+        return yaml.dump(content, default_flow_style=True).encode("utf-8")
 
 
 class EndpointInfo(typing.NamedTuple):
     path: str
-    http_method: str
     func: typing.Callable[..., typing.Any]
+    http_method: str
 
 
 _remove_converter_pattern = re.compile(r":\w+}")
@@ -104,16 +104,11 @@ class BaseSchemaGenerator:
 
         assert yaml is not None, "`pyyaml` must be installed to use parse_docstring."
 
-        # We support having regular docstrings before the schema
-        # definition. Here we return just the schema part from
-        # the docstring.
-        docstring = docstring.split("---")[-1]
+        docstring = docstring.split("---")[0]
 
         parsed = yaml.safe_load(docstring)
 
         if not isinstance(parsed, dict):
-            # A regular docstring (not yaml formatted) can return
-            # a simple string here, which wouldn't follow the schema.
             return {}
 
         return parsed
