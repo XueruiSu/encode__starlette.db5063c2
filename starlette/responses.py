@@ -103,9 +103,9 @@ class Response:
             cookie[key]["max-age"] = max_age
         if expires is not None:
             if isinstance(expires, datetime):
-                cookie[key]["expires"] = format_datetime(expires, usegmt=True)
-            else:
                 cookie[key]["expires"] = expires
+            else:
+                cookie[key]["expires"] = format_datetime(expires, usegmt=True)
         if path is not None:
             cookie[key]["path"] = path
         if domain is not None:
