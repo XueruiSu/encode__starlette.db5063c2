@@ -348,12 +348,7 @@ class MultiDict(ImmutableMultiDict[typing.Any, typing.Any]):
         return self[key]
 
     def setlist(self, key: typing.Any, values: list[typing.Any]) -> None:
-        if not values:
-            self.pop(key, None)
-        else:
-            existing_items = [(k, v) for (k, v) in self._list if k != key]
-            self._list = existing_items + [(key, value) for value in values]
-            self._dict[key] = values[-1]
+        pass
 
     def append(self, key: typing.Any, value: typing.Any) -> None:
         self._list.append((key, value))
