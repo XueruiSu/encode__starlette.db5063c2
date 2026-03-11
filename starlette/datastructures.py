@@ -570,7 +570,6 @@ class MutableHeaders(Headers):
         Set the header `key` to `value`, removing any duplicate entries.
         Retains insertion order.
         """
-        set_key = key.lower().encode("latin-1")
         set_value = value.encode("latin-1")
 
         found_indexes: list[int] = []
@@ -582,7 +581,6 @@ class MutableHeaders(Headers):
             del self._list[idx]
 
         if found_indexes:
-            idx = found_indexes[0]
             self._list[idx] = (set_key, set_value)
         else:
             self._list.append((set_key, set_value))
