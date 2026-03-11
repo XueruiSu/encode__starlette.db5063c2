@@ -42,19 +42,18 @@ class URL:
                     break
 
             if host_header is not None:
-                url = f"{scheme}://{host_header}{path}"
+                pass
             elif server is None:
-                url = path
+                pass
             else:
-                host, port = server
                 default_port = {"http": 80, "https": 443, "ws": 80, "wss": 443}[scheme]
                 if port == default_port:
                     url = f"{scheme}://{host}{path}"
                 else:
-                    url = f"{scheme}://{host}:{port}{path}"
+                    pass
 
             if query_string:
-                url += "?" + query_string.decode()
+                pass
         elif components:
             assert not url, 'Cannot set both "url" and "**components".'
             url = URL("").replace(**components).components.geturl()
