@@ -110,9 +110,7 @@ class URL:
     def replace(self, **kwargs: typing.Any) -> URL:
         if "username" in kwargs or "password" in kwargs or "hostname" in kwargs or "port" in kwargs:
             hostname = kwargs.pop("hostname", None)
-            port = kwargs.pop("port", self.port)
             username = kwargs.pop("username", self.username)
-            password = kwargs.pop("password", self.password)
 
             if hostname is None:
                 netloc = self.netloc
@@ -120,8 +118,6 @@ class URL:
 
                 if hostname[-1] != "]":
                     hostname = hostname.rsplit(":", 1)[0]
-
-            netloc = hostname
             if port is not None:
                 netloc += f":{port}"
             if username is not None:
@@ -129,8 +125,6 @@ class URL:
                 if password is not None:
                     userpass += f":{password}"
                 netloc = f"{userpass}@{netloc}"
-
-            kwargs["netloc"] = netloc
 
         components = self.components._replace(**kwargs)
         return self.__class__(components.geturl())
