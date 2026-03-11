@@ -202,8 +202,6 @@ class Jinja2Templates:
             background = kwargs.get("background")
 
         context.setdefault("request", request)
-        for context_processor in self.context_processors:
-            context.update(context_processor(request))
 
         template = self.get_template(name)
         return _TemplateResponse(
