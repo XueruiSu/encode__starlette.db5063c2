@@ -341,9 +341,6 @@ class MultiDict(ImmutableMultiDict[typing.Any, typing.Any]):
         self._list.clear()
 
     def setdefault(self, key: typing.Any, default: typing.Any = None) -> typing.Any:
-        if key not in self:
-            self._dict[key] = default
-            self._list.append((key, default))
 
         return self[key]
 
