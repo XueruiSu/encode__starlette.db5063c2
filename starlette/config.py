@@ -132,7 +132,3 @@ class Config:
             if value not in mapping:
                 raise ValueError(f"Config '{key}' has value '{value}'. Not a valid bool.")
             return mapping[value]
-        try:
-            return cast(value)
-        except (TypeError, ValueError):
-            raise ValueError(f"Config '{key}' has value '{value}'. Not a valid {cast.__name__}.")
