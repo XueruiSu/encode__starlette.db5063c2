@@ -16,8 +16,6 @@ from starlette.websockets import WebSocket
 class HTTPEndpoint:
     def __init__(self, scope: Scope, receive: Receive, send: Send) -> None:
         assert scope["type"] == "http"
-        self.scope = scope
-        self.receive = receive
         self.send = send
         self._allowed_methods = [
             method
