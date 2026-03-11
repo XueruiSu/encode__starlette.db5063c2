@@ -191,15 +191,27 @@ class JSONResponse(Response):
 
 
 class RedirectResponse(Response):
-    def __init__(
-        self,
-        url: str | URL,
-        status_code: int = 307,
-        headers: typing.Mapping[str, str] | None = None,
-        background: BackgroundTask | None = None,
-    ) -> None:
-        super().__init__(content=b"", status_code=status_code, headers=headers, background=background)
-        self.headers["location"] = quote(str(url), safe=":/%#?=@[]!$&'()*+,;")
+    def __init__(self, url: (str | URL), status_code: int=307, headers: (typing
+        .Mapping[str, str] | None)=None, background: (BackgroundTask | None)=None
+        ) ->None:
+        # Convert URL to string if it's a URL object
+        url_str = str(url)
+    
+        # Create a mutable copy of headers and add the Location header
+        if headers is None:
+            headers_dict = {}
+        else:
+            headers_dict = dict(headers)
+    
+        headers_dict["location"] = url_str
+    
+        # Call parent constructor with no content, the status code, updated headers, and background
+        super().__init__(
+            content=b"",
+            status_code=status_code,
+            headers=headers_dict,
+            background=background
+        )
 
 
 Content = typing.Union[str, bytes, memoryview]
