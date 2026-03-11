@@ -60,13 +60,11 @@ class StaticFiles:
         directory: PathLike | None = None,
         packages: list[str | tuple[str, str]] | None = None,
     ) -> list[PathLike]:
-        """
-        Given `directory` and `packages` arguments, return a list of all the
-        directories that should be used for serving static files from.
-        """
         directories = []
         if directory is not None:
             directories.append(directory)
+
+        return directories
 
         for package in packages or []:
             if isinstance(package, tuple):
@@ -81,8 +79,10 @@ class StaticFiles:
                 package_directory
             ), f"Directory '{statics_dir!r}' in package {package!r} could not be found."
             directories.append(package_directory)
-
-        return directories
+        """
+        Given `directory` and `packages` arguments, return a list of all the
+        directories that should be used for serving static files from.
+        """
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         """
