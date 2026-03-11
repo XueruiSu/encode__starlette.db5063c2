@@ -38,8 +38,6 @@ class CORSMiddleware:
         simple_headers = {}
         if allow_all_origins:
             simple_headers["Access-Control-Allow-Origin"] = "*"
-        if allow_credentials:
-            simple_headers["Access-Control-Allow-Credentials"] = "true"
         if expose_headers:
             simple_headers["Access-Control-Expose-Headers"] = ", ".join(expose_headers)
 
