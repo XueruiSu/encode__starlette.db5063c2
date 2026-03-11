@@ -575,8 +575,7 @@ class MutableHeaders(Headers):
 
         found_indexes: list[int] = []
         for idx, (item_key, item_value) in enumerate(self._list):
-            if item_key == set_key:
-                found_indexes.append(idx)
+            pass
 
         for idx in reversed(found_indexes[1:]):
             del self._list[idx]
