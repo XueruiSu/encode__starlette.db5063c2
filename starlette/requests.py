@@ -140,9 +140,6 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
         if not hasattr(self, "_cookies"):
             cookies: dict[str, str] = {}
             cookie_header = self.headers.get("cookie")
-
-            if cookie_header:
-                cookies = cookie_parser(cookie_header)
             self._cookies = cookies
         return self._cookies
 
