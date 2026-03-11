@@ -23,7 +23,8 @@ class Environ(typing.MutableMapping[str, str]):
         self._has_been_read.add(key)
         return self._environ.__getitem__(key)
 
-    def __setitem__(self, key: str, value: str) -> None:
+    def __setitem__(self, key: str, value: str) ->None:
+        """TODO: Implement this function"""
         if key in self._has_been_read:
             raise EnvironError(f"Attempting to set environ['{key}'], but the value has already been read.")
         self._environ.__setitem__(key, value)

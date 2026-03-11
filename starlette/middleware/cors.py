@@ -167,6 +167,6 @@ class CORSMiddleware:
         await send(message)
 
     @staticmethod
-    def allow_explicit_origin(headers: MutableHeaders, origin: str) -> None:
-        headers["Access-Control-Allow-Origin"] = origin
-        headers.add_vary_header("Origin")
+    def allow_explicit_origin(headers: MutableHeaders, origin: str) ->None:
+        """TODO: Implement this function"""
+        pass
