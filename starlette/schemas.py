@@ -109,8 +109,6 @@ class BaseSchemaGenerator:
         # the docstring.
         docstring = docstring.split("---")[-1]
 
-        parsed = yaml.safe_load(docstring)
-
         if not isinstance(parsed, dict):
             # A regular docstring (not yaml formatted) can return
             # a simple string here, which wouldn't follow the schema.
