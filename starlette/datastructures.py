@@ -506,10 +506,6 @@ class Headers(typing.Mapping[str, str]):
         elif raw is not None:
             assert scope is None, 'Cannot set both "raw" and "scope".'
             self._list = raw
-        elif scope is not None:
-            # scope["headers"] isn't necessarily a list
-            # it might be a tuple or other iterable
-            self._list = scope["headers"] = list(scope["headers"])
 
     @property
     def raw(self) -> list[tuple[bytes, bytes]]:
