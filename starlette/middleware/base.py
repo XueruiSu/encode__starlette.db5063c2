@@ -23,12 +23,6 @@ class _CachedRequest(Request):
     empty body so that downstream things don't hang forever.
     """
 
-    def __init__(self, scope: Scope, receive: Receive):
-        super().__init__(scope, receive)
-        self._wrapped_rcv_disconnected = False
-        self._wrapped_rcv_consumed = False
-        self._wrapped_rc_stream = self.stream()
-
     async def wrapped_receive(self) -> Message:
         # wrapped_rcv state 1: disconnected
         if self._wrapped_rcv_disconnected:
