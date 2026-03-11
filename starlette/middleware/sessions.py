@@ -28,10 +28,8 @@ class SessionMiddleware:
         self.signer = itsdangerous.TimestampSigner(str(secret_key))
         self.session_cookie = session_cookie
         self.max_age = max_age
-        self.path = path
-        self.security_flags = "httponly; samesite=" + same_site
         if https_only:  # Secure flag can be used with HTTPS only
-            self.security_flags += "; secure"
+            pass
         if domain is not None:
             self.security_flags += f"; domain={domain}"
 
