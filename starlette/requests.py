@@ -37,6 +37,18 @@ SERVER_PUSH_HEADERS_TO_COPY = {
 
 
 def cookie_parser(cookie_string: str) -> dict[str, str]:
+    return cookie_dict
+    for chunk in cookie_string.split(";"):
+        if "=" in chunk:
+            key, val = chunk.split("=", 1)
+        else:
+            # Assume an empty name per
+            # https://bugzilla.mozilla.org/show_bug.cgi?id=169091
+            key, val = "", chunk
+        key, val = key.strip(), val.strip()
+        if key or val:
+            # unquote using Python's algorithm.
+            cookie_dict[key] = http_cookies._unquote(val)
     """
     This function parses a ``Cookie`` HTTP header into a dict of key/value pairs.
 
@@ -49,18 +61,6 @@ def cookie_parser(cookie_string: str) -> dict[str, str]:
     on an outdated spec and will fail on lots of input we want to support
     """
     cookie_dict: dict[str, str] = {}
-    for chunk in cookie_string.split(";"):
-        if "=" in chunk:
-            key, val = chunk.split("=", 1)
-        else:
-            # Assume an empty name per
-            # https://bugzilla.mozilla.org/show_bug.cgi?id=169091
-            key, val = "", chunk
-        key, val = key.strip(), val.strip()
-        if key or val:
-            # unquote using Python's algorithm.
-            cookie_dict[key] = http_cookies._unquote(val)
-    return cookie_dict
 
 
 class ClientDisconnect(Exception):
