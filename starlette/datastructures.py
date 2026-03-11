@@ -315,59 +315,103 @@ class ImmutableMultiDict(typing.Mapping[_KeyType, _CovariantValueType]):
 
 
 class MultiDict(ImmutableMultiDict[typing.Any, typing.Any]):
+
     def __setitem__(self, key: typing.Any, value: typing.Any) -> None:
-        self.setlist(key, [value])
+        # Remove all existing entries with this key and add a single new one
+        self._list = [(k, v) for k, v in self._list if k != key]
+        self._list.append((key, value))
+        self._dict[key] = value
 
     def __delitem__(self, key: typing.Any) -> None:
+        # Remove all entries with this key
+        if key not in self._dict:
+            raise KeyError(key)
         self._list = [(k, v) for k, v in self._list if k != key]
         del self._dict[key]
 
     def pop(self, key: typing.Any, default: typing.Any = None) -> typing.Any:
-        self._list = [(k, v) for k, v in self._list if k != key]
-        return self._dict.pop(key, default)
+        # Remove all entries with this key and return the last value
+        try:
+            value = self._dict[key]
+            self._list = [(k, v) for k, v in self._list if k != key]
+            del self._dict[key]
+            return value
+        except KeyError:
+            return default
 
     def popitem(self) -> tuple[typing.Any, typing.Any]:
-        key, value = self._dict.popitem()
-        self._list = [(k, v) for k, v in self._list if k != key]
-        return key, value
+        # Remove and return an arbitrary (key, value) pair
+        if not self._list:
+            raise KeyError("popitem(): dictionary is empty")
+        key, value = self._list.pop()
+        # Check if this was the last occurrence of this key
+        if key not in [k for k, v in self._list]:
+            del self._dict[key]
+        else:
+            # Update _dict to the last remaining value for this key
+            for k, v in reversed(self._list):
+                if k == key:
+                    self._dict[key] = v
+                    break
+        return (key, value)
 
     def poplist(self, key: typing.Any) -> list[typing.Any]:
-        values = [v for k, v in self._list if k == key]
-        self.pop(key)
+        # Remove and return all values for a key as a list
+        values = self.getlist(key)
+        self._list = [(k, v) for k, v in self._list if k != key]
+        self._dict.pop(key, None)
         return values
 
     def clear(self) -> None:
-        self._dict.clear()
-        self._list.clear()
+        # Remove all items
+        self._list = []
+        self._dict = {}
 
     def setdefault(self, key: typing.Any, default: typing.Any = None) -> typing.Any:
-        if key not in self:
-            self._dict[key] = default
-            self._list.append((key, default))
-
-        return self[key]
+        # Set a value only if the key doesn't exist, return the value
+        if key in self._dict:
+            return self._dict[key]
+        self._list.append((key, default))
+        self._dict[key] = default
+        return default
 
     def setlist(self, key: typing.Any, values: list[typing.Any]) -> None:
-        if not values:
-            self.pop(key, None)
-        else:
-            existing_items = [(k, v) for (k, v) in self._list if k != key]
-            self._list = existing_items + [(key, value) for value in values]
+        # Replace all occurrences of key with multiple values
+        self._list = [(k, v) for k, v in self._list if k != key]
+        for value in values:
+            self._list.append((key, value))
+        if values:
             self._dict[key] = values[-1]
+        else:
+            self._dict.pop(key, None)
 
     def append(self, key: typing.Any, value: typing.Any) -> None:
+        # Append a new (key, value) pair, keeping existing entries
         self._list.append((key, value))
         self._dict[key] = value
 
-    def update(
-        self,
-        *args: MultiDict | typing.Mapping[typing.Any, typing.Any] | list[tuple[typing.Any, typing.Any]],
-        **kwargs: typing.Any,
-    ) -> None:
-        value = MultiDict(*args, **kwargs)
-        existing_items = [(k, v) for (k, v) in self._list if k not in value.keys()]
-        self._list = existing_items + value.multi_items()
-        self._dict.update(value)
+    def update(self, *args: (MultiDict | typing.Mapping[typing.Any, typing.Any] | list[tuple[typing.Any, typing.Any]]), **kwargs: typing.Any) -> None:
+        # Update from various sources
+        if len(args) > 1:
+            raise TypeError(f"update expected at most 1 arguments, got {len(args)}")
+        
+        if args:
+            other = args[0]
+            if hasattr(other, "multi_items"):
+                # It's a MultiDict or ImmutableMultiDict
+                for key, value in other.multi_items():
+                    self.append(key, value)
+            elif hasattr(other, "items"):
+                # It's a regular mapping
+                for key, value in other.items():
+                    self[key] = value
+            else:
+                # It's an iterable of (key, value) pairs
+                for key, value in other:
+                    self.append(key, value)
+        
+        for key, value in kwargs.items():
+            self[key] = value
 
 
 class QueryParams(ImmutableMultiDict[str, str]):
