@@ -30,9 +30,10 @@ class NoMatchFound(Exception):
     if no matching route exists.
     """
 
-    def __init__(self, name: str, path_params: dict[str, typing.Any]) -> None:
-        params = ", ".join(list(path_params.keys()))
-        super().__init__(f'No route exists for name "{name}" and params "{params}".')
+    def __init__(self, name: str, path_params: dict[str, typing.Any]) ->None:
+        self.name = name
+        self.path_params = path_params
+        super().__init__(f"No route exists for name \"{name}\" and params \"{path_params}\".")
 
 
 class Match(Enum):
