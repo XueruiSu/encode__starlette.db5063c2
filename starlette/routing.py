@@ -228,15 +228,9 @@ class Route(BaseRoute):
         if inspect.isfunction(endpoint_handler) or inspect.ismethod(endpoint_handler):
             # Endpoint is function or method. Treat it as `func(request) -> response`.
             self.app = request_response(endpoint)
-            if methods is None:
-                methods = ["GET"]
         else:
             # Endpoint is a class. Treat it as ASGI.
             self.app = endpoint
-
-        if middleware is not None:
-            for cls, args, kwargs in reversed(middleware):
-                self.app = cls(self.app, *args, **kwargs)
 
         if methods is None:
             self.methods = None
