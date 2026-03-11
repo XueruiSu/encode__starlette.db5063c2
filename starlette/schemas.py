@@ -36,7 +36,7 @@ class BaseSchemaGenerator:
     def get_schema(self, routes: list[BaseRoute]) -> dict[str, typing.Any]:
         raise NotImplementedError()  # pragma: no cover
 
-    def get_endpoints(self, routes: list[BaseRoute]) -> list[EndpointInfo]:
+    def get_endpoints(self, routes: list[BaseRoute]) ->list[EndpointInfo]:
         """
         Given the routes, yields the following information:
 
@@ -48,41 +48,39 @@ class BaseSchemaGenerator:
             method ready to extract the docstring
         """
         endpoints_info: list[EndpointInfo] = []
-
+    
         for route in routes:
-            if isinstance(route, (Mount, Host)):
-                routes = route.routes or []
-                if isinstance(route, Mount):
+            if isinstance(route, Route):
+                # Direct route - extract endpoint info
+                if route.methods:
                     path = self._remove_converter(route.path)
-                else:
-                    path = ""
-                sub_endpoints = [
-                    EndpointInfo(
-                        path="".join((path, sub_endpoint.path)),
-                        http_method=sub_endpoint.http_method,
-                        func=sub_endpoint.func,
+                    for method in route.methods:
+                        # Convert method to lowercase (e.g., 'GET' -> 'get')
+                        http_method = method.lower()
+                        # Get the endpoint function
+                        func = route.endpoint
+                        endpoints_info.append(
+                            EndpointInfo(path=path, http_method=http_method, func=func)
+                        )
+            elif isinstance(route, Mount):
+                # Mounted sub-application - recursively process nested routes
+                mount_path = self._remove_converter(route.path)
+                nested_endpoints = self.get_endpoints(route.routes)
+                for endpoint in nested_endpoints:
+                    # Prepend mount path to nested endpoint path
+                    full_path = mount_path.rstrip("/") + endpoint.path
+                    endpoints_info.append(
+                        EndpointInfo(
+                            path=full_path,
+                            http_method=endpoint.http_method,
+                            func=endpoint.func
+                        )
                     )
-                    for sub_endpoint in self.get_endpoints(routes)
-                ]
-                endpoints_info.extend(sub_endpoints)
-
-            elif not isinstance(route, Route) or not route.include_in_schema:
-                continue
-
-            elif inspect.isfunction(route.endpoint) or inspect.ismethod(route.endpoint):
-                path = self._remove_converter(route.path)
-                for method in route.methods or ["GET"]:
-                    if method == "HEAD":
-                        continue
-                    endpoints_info.append(EndpointInfo(path, method.lower(), route.endpoint))
-            else:
-                path = self._remove_converter(route.path)
-                for method in ["get", "post", "put", "patch", "delete", "options"]:
-                    if not hasattr(route.endpoint, method):
-                        continue
-                    func = getattr(route.endpoint, method)
-                    endpoints_info.append(EndpointInfo(path, method.lower(), func))
-
+            elif isinstance(route, Host):
+                # Host-specific routes - recursively process nested routes
+                nested_endpoints = self.get_endpoints(route.routes)
+                endpoints_info.extend(nested_endpoints)
+    
         return endpoints_info
 
     def _remove_converter(self, path: str) -> str:
