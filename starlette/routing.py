@@ -320,11 +320,11 @@ class WebSocketRoute(BaseRoute):
         while isinstance(endpoint_handler, functools.partial):
             endpoint_handler = endpoint_handler.func
         if inspect.isfunction(endpoint_handler) or inspect.ismethod(endpoint_handler):
-            # Endpoint is function or method. Treat it as `func(websocket)`.
-            self.app = websocket_session(endpoint)
-        else:
             # Endpoint is a class. Treat it as ASGI.
             self.app = endpoint
+        else:
+            # Endpoint is function or method. Treat it as `func(websocket)`.
+            self.app = websocket_session(endpoint)
 
         if middleware is not None:
             for cls, args, kwargs in reversed(middleware):
