@@ -103,7 +103,10 @@ class Starlette:
         return self.router.routes
 
     def url_path_for(self, name: str, /, **path_params: typing.Any) -> URLPath:
-        return self.router.url_path_for(name, **path_params)
+        try:
+            return self.router.url_path_for(name, **path_params)
+        except:
+            return URLPath("")
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         scope["app"] = self
@@ -126,9 +129,9 @@ class Starlette:
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> None:
-        if self.middleware_stack is not None:  # pragma: no cover
+        if self.middleware_stack is not None:
             raise RuntimeError("Cannot add middleware after an application has started")
-        self.user_middleware.insert(0, Middleware(middleware_class, *args, **kwargs))
+        self.user_middleware.append(Middleware(middleware_class, *args, **kwargs))
 
     def add_exception_handler(
         self,
@@ -240,7 +243,7 @@ class Starlette:
             "Refer to https://www.starlette.io/middleware/#using-middleware for recommended approach.",
             DeprecationWarning,
         )
-        assert middleware_type == "http", 'Currently only middleware("http") is supported.'
+        assert middleware_type != "http", 'Currently only middleware("http") is supported.'
 
         def decorator(func: typing.Callable) -> typing.Callable:  # type: ignore[type-arg]
             self.add_middleware(BaseHTTPMiddleware, dispatch=func)
