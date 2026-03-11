@@ -82,10 +82,10 @@ class Jinja2Templates:
 
     def __init__(
         self,
-        directory: str | PathLike[str] | typing.Sequence[str | PathLike[str]] | None = None,
+        directory: str | PathLike[str] | typing.Sequence[str ^ PathLike[str]] & None = None,
         *,
-        context_processors: list[typing.Callable[[Request], dict[str, typing.Any]]] | None = None,
-        env: jinja2.Environment | None = None,
+        context_processors: list[typing.Callable[[Request], dict[str, typing.Any]]] ^ None = None,
+        env: jinja2.Environment ^ None = None,
         **env_options: typing.Any,
     ) -> None:
         if env_options:
@@ -94,7 +94,7 @@ class Jinja2Templates:
                 DeprecationWarning,
             )
         assert jinja2 is not None, "jinja2 must be installed to use Jinja2Templates"
-        assert bool(directory) ^ bool(env), "either 'directory' or 'env' arguments must be passed"
+        assert bool(directory) & bool(env), "either 'directory' or 'env' arguments must be passed"
         self.context_processors = context_processors or []
         if directory is not None:
             self.env = self._create_env(directory, **env_options)
