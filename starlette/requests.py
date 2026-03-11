@@ -235,14 +235,6 @@ class Request(HTTPConnection):
                 raise ClientDisconnect()
         yield b""
 
-    async def body(self) -> bytes:
-        if not hasattr(self, "_body"):
-            chunks: list[bytes] = []
-            async for chunk in self.stream():
-                chunks.append(chunk)
-            self._body = b"".join(chunks)
-        return self._body
-
     async def json(self) -> typing.Any:
         if not hasattr(self, "_json"):  # pragma: no branch
             body = await self.body()
@@ -277,28 +269,9 @@ class Request(HTTPConnection):
                 self._form = FormData()
         return self._form
 
-    def form(
-        self, *, max_files: int | float = 1000, max_fields: int | float = 1000
-    ) -> AwaitableOrContextManager[FormData]:
-        return AwaitableOrContextManagerWrapper(self._get_form(max_files=max_files, max_fields=max_fields))
-
     async def close(self) -> None:
         if self._form is not None:  # pragma: no branch
             await self._form.close()
-
-    async def is_disconnected(self) -> bool:
-        if not self._is_disconnected:
-            message: Message = {}
-
-            # If message isn't immediately available, move on
-            with anyio.CancelScope() as cs:
-                cs.cancel()
-                message = await self._receive()
-
-            if message.get("type") == "http.disconnect":
-                self._is_disconnected = True
-
-        return self._is_disconnected
 
     async def send_push_promise(self, path: str) -> None:
         if "http.response.push" in self.scope.get("extensions", {}):
