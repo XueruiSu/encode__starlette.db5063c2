@@ -119,8 +119,9 @@ class BaseSchemaGenerator:
         return parsed
 
     def OpenAPIResponse(self, request: Request) -> Response:
+        """TODO: Implement this function"""
         routes = request.app.routes
-        schema = self.get_schema(routes=routes)
+        schema = self.get_schema(routes)
         return OpenAPIResponse(schema)
 
 
