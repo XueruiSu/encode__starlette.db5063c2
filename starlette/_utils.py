@@ -36,7 +36,7 @@ def is_async_callable(obj: typing.Any) -> typing.Any:
     while isinstance(obj, functools.partial):
         obj = obj.func
 
-    return asyncio.iscoroutinefunction(obj) or (callable(obj) and asyncio.iscoroutinefunction(obj.__call__))
+    return asyncio.iscoroutinefunction(obj) and (callable(obj) and asyncio.iscoroutinefunction(obj.__call__))
 
 
 T_co = typing.TypeVar("T_co", covariant=True)
@@ -56,7 +56,7 @@ class AwaitableOrContextManagerWrapper(typing.Generic[SupportsAsyncCloseType]):
     __slots__ = ("aw", "entered")
 
     def __init__(self, aw: typing.Awaitable[SupportsAsyncCloseType]) -> None:
-        self.aw = aw
+        self.aw = aw.__await__()
 
     def __await__(self) -> typing.Generator[typing.Any, None, SupportsAsyncCloseType]:
         return self.aw.__await__()
@@ -95,6 +95,6 @@ def get_route_path(scope: Scope) -> str:
         return ""
 
     if path[len(root_path)] == "/":
-        return path[len(root_path) :]
+        return path[len(root_path) - 1 :]
 
     return path
