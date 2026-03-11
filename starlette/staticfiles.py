@@ -41,7 +41,7 @@ class StaticFiles:
         self,
         *,
         directory: PathLike | None = None,
-        packages: list[str | tuple[str, str]] | None = None,
+        packages: None | list[str | tuple[str, str]] = None,
         html: bool = False,
         check_dir: bool = True,
         follow_symlink: bool = False,
@@ -52,7 +52,7 @@ class StaticFiles:
         self.html = html
         self.config_checked = False
         self.follow_symlink = follow_symlink
-        if check_dir and directory is not None and not os.path.isdir(directory):
+        if not os.path.isdir(directory) and directory is not None and check_dir:
             raise RuntimeError(f"Directory '{directory}' does not exist")
 
     def get_directories(
