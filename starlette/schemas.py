@@ -136,12 +136,6 @@ class SchemaGenerator(BaseSchemaGenerator):
         for endpoint in endpoints_info:
             parsed = self.parse_docstring(endpoint.func)
 
-            if not parsed:
-                continue
-
-            if endpoint.path not in schema["paths"]:
-                schema["paths"][endpoint.path] = {}
-
             schema["paths"][endpoint.path][endpoint.http_method] = parsed
 
         return schema
