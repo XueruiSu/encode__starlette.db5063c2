@@ -492,76 +492,82 @@ class Headers(typing.Mapping[str, str]):
     An immutable, case-insensitive multidict.
     """
 
-    def __init__(
-        self,
-        headers: typing.Mapping[str, str] | None = None,
-        raw: list[tuple[bytes, bytes]] | None = None,
-        scope: typing.MutableMapping[str, typing.Any] | None = None,
-    ) -> None:
+    def __init__(self, headers: (typing.Mapping[str, str] | None)=None, raw:
+        (list[tuple[bytes, bytes]] | None)=None, scope: (typing.
+        MutableMapping[str, typing.Any] | None)=None) ->None:
         self._list: list[tuple[bytes, bytes]] = []
+        
         if headers is not None:
             assert raw is None, 'Cannot set both "headers" and "raw".'
             assert scope is None, 'Cannot set both "headers" and "scope".'
-            self._list = [(key.lower().encode("latin-1"), value.encode("latin-1")) for key, value in headers.items()]
+            self._list = [
+                (key.lower().encode("latin-1"), value.encode("latin-1"))
+                for key, value in headers.items()
+            ]
         elif raw is not None:
             assert scope is None, 'Cannot set both "raw" and "scope".'
-            self._list = raw
+            self._list = list(raw)
         elif scope is not None:
-            # scope["headers"] isn't necessarily a list
-            # it might be a tuple or other iterable
-            self._list = scope["headers"] = list(scope["headers"])
+            self._list = list(scope["headers"])
+        else:
+            self._list = []
 
     @property
-    def raw(self) -> list[tuple[bytes, bytes]]:
+    def raw(self) ->list[tuple[bytes, bytes]]:
         return list(self._list)
 
-    def keys(self) -> list[str]:  # type: ignore[override]
-        return [key.decode("latin-1") for key, value in self._list]
+    def keys(self) ->list[str]:
+        return [key.decode("latin-1") for key, _ in self._list]
 
-    def values(self) -> list[str]:  # type: ignore[override]
-        return [value.decode("latin-1") for key, value in self._list]
+    def values(self) ->list[str]:
+        return [value.decode("latin-1") for _, value in self._list]
 
-    def items(self) -> list[tuple[str, str]]:  # type: ignore[override]
-        return [(key.decode("latin-1"), value.decode("latin-1")) for key, value in self._list]
+    def items(self) ->list[tuple[str, str]]:
+        return [
+            (key.decode("latin-1"), value.decode("latin-1"))
+            for key, value in self._list
+        ]
 
-    def getlist(self, key: str) -> list[str]:
-        get_header_key = key.lower().encode("latin-1")
-        return [item_value.decode("latin-1") for item_key, item_value in self._list if item_key == get_header_key]
+    def getlist(self, key: str) ->list[str]:
+        get_key = key.lower().encode("latin-1")
+        return [
+            value.decode("latin-1")
+            for item_key, value in self._list
+            if item_key == get_key
+        ]
 
-    def mutablecopy(self) -> MutableHeaders:
+    def mutablecopy(self) ->MutableHeaders:
         return MutableHeaders(raw=self._list[:])
 
-    def __getitem__(self, key: str) -> str:
-        get_header_key = key.lower().encode("latin-1")
-        for header_key, header_value in self._list:
-            if header_key == get_header_key:
-                return header_value.decode("latin-1")
+    def __getitem__(self, key: str) ->str:
+        get_key = key.lower().encode("latin-1")
+        for item_key, value in self._list:
+            if item_key == get_key:
+                return value.decode("latin-1")
         raise KeyError(key)
 
-    def __contains__(self, key: typing.Any) -> bool:
-        get_header_key = key.lower().encode("latin-1")
-        for header_key, header_value in self._list:
-            if header_key == get_header_key:
+    def __contains__(self, key: typing.Any) ->bool:
+        get_key = key.lower().encode("latin-1")
+        for item_key, _ in self._list:
+            if item_key == get_key:
                 return True
         return False
 
-    def __iter__(self) -> typing.Iterator[typing.Any]:
+    def __iter__(self) ->typing.Iterator[typing.Any]:
         return iter(self.keys())
 
-    def __len__(self) -> int:
+    def __len__(self) ->int:
         return len(self._list)
 
-    def __eq__(self, other: typing.Any) -> bool:
+    def __eq__(self, other: typing.Any) ->bool:
         if not isinstance(other, Headers):
             return False
         return sorted(self._list) == sorted(other._list)
 
-    def __repr__(self) -> str:
+    def __repr__(self) ->str:
         class_name = self.__class__.__name__
-        as_dict = dict(self.items())
-        if len(as_dict) == len(self):
-            return f"{class_name}({as_dict!r})"
-        return f"{class_name}(raw={self.raw!r})"
+        items = self.items()
+        return f"{class_name}({items!r})"
 
 
 class MutableHeaders(Headers):
