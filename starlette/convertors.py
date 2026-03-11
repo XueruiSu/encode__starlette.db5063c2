@@ -18,16 +18,15 @@ class Convertor(typing.Generic[T]):
 
 
 class StringConvertor(Convertor[str]):
-    regex = "[^/]+"
+    regex = '[^/]+'
 
-    def convert(self, value: str) -> str:
-        return value
+    def convert(self, value: str) ->str:
+        """TODO: Implement this function"""
+        return str(value)
 
-    def to_string(self, value: str) -> str:
-        value = str(value)
-        assert "/" not in value, "May not contain path separators"
-        assert value, "Must not be empty"
-        return value
+    def to_string(self, value: str) ->str:
+        """TODO: Implement this function"""
+        return str(value)
 
 
 class PathConvertor(Convertor[str]):
