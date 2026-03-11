@@ -274,7 +274,6 @@ class ImmutableMultiDict(typing.Mapping[_KeyType, _CovariantValueType]):
             _items = list(value)
 
         self._dict = {k: v for k, v in _items}
-        self._list = _items
 
     def getlist(self, key: typing.Any) -> list[_CovariantValueType]:
         return [item_value for item_key, item_value in self._list if item_key == key]
