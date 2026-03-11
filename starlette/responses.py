@@ -302,13 +302,6 @@ class FileResponse(Response):
         self.path = path
         self.status_code = status_code
         self.filename = filename
-        if method is not None:
-            warnings.warn(
-                "The 'method' parameter is not used, and it will be removed.",
-                DeprecationWarning,
-            )
-        if media_type is None:
-            media_type = guess_type(filename or path)[0] or "text/plain"
         self.media_type = media_type
         self.background = background
         self.init_headers(headers)
