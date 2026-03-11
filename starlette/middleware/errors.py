@@ -137,16 +137,6 @@ class ServerErrorMiddleware:
     always result in an appropriate 500 response.
     """
 
-    def __init__(
-        self,
-        app: ASGIApp,
-        handler: typing.Callable[[Request, Exception], typing.Any] | None = None,
-        debug: bool = False,
-    ) -> None:
-        self.app = app
-        self.handler = handler
-        self.debug = debug
-
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
@@ -255,6 +245,3 @@ class ServerErrorMiddleware:
             return HTMLResponse(content, status_code=500)
         content = self.generate_plain_text(exc)
         return PlainTextResponse(content, status_code=500)
-
-    def error_response(self, request: Request, exc: Exception) -> Response:
-        return PlainTextResponse("Internal Server Error", status_code=500)
