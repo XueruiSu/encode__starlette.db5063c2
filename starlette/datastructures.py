@@ -657,23 +657,28 @@ class State:
 
     Used for `request.state` and `app.state`.
     """
-
     _state: dict[str, typing.Any]
 
-    def __init__(self, state: dict[str, typing.Any] | None = None):
-        if state is None:
-            state = {}
-        super().__setattr__("_state", state)
+    def __init__(self, state: (dict[str, typing.Any] | None)=None):
+        # Use object.__setattr__ to avoid calling our custom __setattr__
+        # which would try to access _state before it exists
+        object.__setattr__(self, '_state', state.copy() if state else {})
 
-    def __setattr__(self, key: typing.Any, value: typing.Any) -> None:
+    def __setattr__(self, key: typing.Any, value: typing.Any) ->None:
+        # Store all attributes in the _state dictionary
         self._state[key] = value
 
-    def __getattr__(self, key: typing.Any) -> typing.Any:
+    def __getattr__(self, key: typing.Any) ->typing.Any:
+        # Retrieve attributes from the _state dictionary
+        # This is only called when the attribute is not found normally
         try:
             return self._state[key]
         except KeyError:
-            message = "'{}' object has no attribute '{}'"
-            raise AttributeError(message.format(self.__class__.__name__, key))
+            raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{key}'")
 
-    def __delattr__(self, key: typing.Any) -> None:
-        del self._state[key]
+    def __delattr__(self, key: typing.Any) ->None:
+        # Delete attributes from the _state dictionary
+        try:
+            del self._state[key]
+        except KeyError:
+            raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{key}'")
