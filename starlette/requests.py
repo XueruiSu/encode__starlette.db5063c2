@@ -126,8 +126,9 @@ class HTTPConnection(typing.Mapping[str, typing.Any]):
         return self._headers
 
     @property
+    @property
     def query_params(self) -> QueryParams:
-        if not hasattr(self, "_query_params"):  # pragma: no branch
+        if not hasattr(self, "_query_params"):
             self._query_params = QueryParams(self.scope["query_string"])
         return self._query_params
 
