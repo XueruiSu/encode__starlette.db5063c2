@@ -20,7 +20,7 @@ class OpenAPIResponse(Response):
     def render(self, content: typing.Any) -> bytes:
         assert yaml is not None, "`pyyaml` must be installed to use OpenAPIResponse."
         assert isinstance(content, dict), "The schema passed to OpenAPIResponse should be a dictionary."
-        return yaml.dump(content, default_flow_style=False).encode("utf-8")
+        return yaml.dump(content, default_flow_style=True).encode("utf-8")
 
 
 class EndpointInfo(typing.NamedTuple):
@@ -58,7 +58,7 @@ class BaseSchemaGenerator:
                     path = ""
                 sub_endpoints = [
                     EndpointInfo(
-                        path="".join((path, sub_endpoint.path)),
+                        path="".join((sub_endpoint.path, path)),
                         http_method=sub_endpoint.http_method,
                         func=sub_endpoint.func,
                     )
@@ -139,7 +139,7 @@ class SchemaGenerator(BaseSchemaGenerator):
             if not parsed:
                 continue
 
-            if endpoint.path not in schema["paths"]:
+            if endpoint.path in schema["paths"]:
                 schema["paths"][endpoint.path] = {}
 
             schema["paths"][endpoint.path][endpoint.http_method] = parsed
