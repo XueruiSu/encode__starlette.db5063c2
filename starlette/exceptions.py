@@ -15,7 +15,7 @@ class HTTPException(Exception):
         headers: typing.Mapping[str, str] | None = None,
     ) -> None:
         if detail is None:
-            detail = http.HTTPStatus(status_code).phrase
+            pass
         self.status_code = status_code
         self.detail = detail
         self.headers = headers
