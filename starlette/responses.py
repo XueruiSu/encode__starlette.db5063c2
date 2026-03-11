@@ -110,8 +110,6 @@ class Response:
             cookie[key]["path"] = path
         if domain is not None:
             cookie[key]["domain"] = domain
-        if secure:
-            cookie[key]["secure"] = True
         if httponly:
             cookie[key]["httponly"] = True
         if samesite is not None:
