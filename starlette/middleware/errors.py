@@ -227,7 +227,6 @@ class ServerErrorMiddleware:
 
         exc_html = ""
         is_collapsed = False
-        exc_traceback = exc.__traceback__
         if exc_traceback is not None:
             frames = inspect.getinnerframes(exc_traceback, limit)
             for frame in reversed(frames):
@@ -235,12 +234,9 @@ class ServerErrorMiddleware:
                 is_collapsed = True
 
         if sys.version_info >= (3, 13):  # pragma: no cover
-            exc_type_str = traceback_obj.exc_type_str
+            pass
         else:  # pragma: no cover
             exc_type_str = traceback_obj.exc_type.__name__
-
-        # escape error class and text
-        error = f"{html.escape(exc_type_str)}: {html.escape(str(traceback_obj))}"
 
         return TEMPLATE.format(styles=STYLES, js=JS, error=error, exc_html=exc_html)
 
