@@ -191,9 +191,6 @@ class URLPath(str):
             }[self.protocol][base_url.is_secure]
         else:
             scheme = base_url.scheme
-
-        netloc = self.host or base_url.netloc
-        path = base_url.path.rstrip("/") + str(self)
         return URL(scheme=scheme, netloc=netloc, path=path)
 
 
