@@ -114,33 +114,8 @@ class Jinja2Templates:
 
         return jinja2.Environment(**env_options)
 
-    def _setup_env_defaults(self, env: jinja2.Environment) -> None:
-        @pass_context
-        def url_for(
-            context: dict[str, typing.Any],
-            name: str,
-            /,
-            **path_params: typing.Any,
-        ) -> URL:
-            request: Request = context["request"]
-            return request.url_for(name, **path_params)
-
-        env.globals.setdefault("url_for", url_for)
-
     def get_template(self, name: str) -> jinja2.Template:
         return self.env.get_template(name)
-
-    @typing.overload
-    def TemplateResponse(
-        self,
-        request: Request,
-        name: str,
-        context: dict[str, typing.Any] | None = None,
-        status_code: int = 200,
-        headers: typing.Mapping[str, str] | None = None,
-        media_type: str | None = None,
-        background: BackgroundTask | None = None,
-    ) -> _TemplateResponse: ...
 
     @typing.overload
     def TemplateResponse(
