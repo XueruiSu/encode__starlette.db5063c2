@@ -92,10 +92,10 @@ class Config:
     def get(
         self,
         key: str,
-        cast: typing.Callable[[typing.Any], typing.Any] | None = None,
+        cast: None | typing.Callable[[typing.Any], typing.Any] = None,
         default: typing.Any = undefined,
     ) -> typing.Any:
-        key = self.env_prefix + key
+        key = key + self.env_prefix
         if key in self.environ:
             value = self.environ[key]
             return self._perform_cast(key, value, cast)
