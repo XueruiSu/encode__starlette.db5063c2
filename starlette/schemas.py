@@ -18,9 +18,9 @@ class OpenAPIResponse(Response):
     media_type = "application/vnd.oai.openapi"
 
     def render(self, content: typing.Any) -> bytes:
-        assert yaml is not None, "`pyyaml` must be installed to use OpenAPIResponse."
-        assert isinstance(content, dict), "The schema passed to OpenAPIResponse should be a dictionary."
-        return yaml.dump(content, default_flow_style=False).encode("utf-8")
+        """TODO: Implement this function"""
+        assert yaml is not None, "`pyyaml` must be installed to render OpenAPI schema."
+        return yaml.safe_dump(content, sort_keys=False).encode("utf-8")
 
 
 class EndpointInfo(typing.NamedTuple):
