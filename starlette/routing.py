@@ -368,7 +368,7 @@ class WebSocketRoute(BaseRoute):
         return f"{self.__class__.__name__}(path={self.path!r}, name={self.name!r})"
 
 
-class Mount(BaseRoute):
+class Mount():
     def __init__(
         self,
         path: str,
